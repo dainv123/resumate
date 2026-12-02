@@ -120,6 +120,8 @@ export interface CvMatchingAnalysis {
   score: number;
   matchedSkills: string[];
   missingSkills: string[];
+  matchedExperience?: string[] | null;
+  missingRequirements?: string[] | null;
   suggestions: string[];
   strengths: string[];
   notes?: string;
