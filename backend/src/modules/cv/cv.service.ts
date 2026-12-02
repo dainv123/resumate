@@ -783,6 +783,29 @@ export class CvService {
   }
 
   /**
+   * A saved analysis or cover letter is current only when it was written
+   * at or after the resume's last edit. Editing the resume must not keep
+   * serving the previous result.
+   */
+  private isStoredResultCurrent(
+    cvUpdatedAt: Date | undefined,
+    recordUpdatedAt: Date | undefined,
+  ): boolean {
+    if (!cvUpdatedAt || !recordUpdatedAt) return false;
+    return (
+      new Date(recordUpdatedAt).getTime() >= new Date(cvUpdatedAt).getTime()
+    );
+  }
+
+  /** Rows saved before these columns existed leave them null. */
+  private hasStoredExperienceDetail(analysis: CvMatchingAnalysis): boolean {
+    return (
+      Array.isArray(analysis.matchedExperience) &&
+      Array.isArray(analysis.missingRequirements)
+    );
+  }
+
+  /**
    * Title for paste-created JDs: first short line if it looks like a role name,
    * otherwise a stable placeholder (never store raw JD blob as title).
    */
@@ -857,6 +880,7 @@ export class CvService {
     missingRequirements: string[];
     suggestions: string[];
     strengths: string[];
+    reused?: boolean;
   }> {
     const cv = await this.getCvById(cvId, userId);
 
@@ -875,20 +899,24 @@ export class CvService {
       },
     });
 
-    if (existingAnalysis) {
+    if (
+      existingAnalysis &&
+      this.isStoredResultCurrent(cv.updatedAt, existingAnalysis.updatedAt) &&
+      this.hasStoredExperienceDetail(existingAnalysis)
+    ) {
       this.logger.log(
         `Reusing existing analysis for CV ${cvId} + JobDescription ${jobDesc.id}`,
       );
       return {
         score: existingAnalysis.score,
-        matchedSkills: existingAnalysis.matchedSkills,
-        missingSkills: existingAnalysis.missingSkills,
-        matchedExperience: [],
-        missingRequirements: [],
-        suggestions: existingAnalysis.suggestions,
-        strengths: existingAnalysis.strengths,
+        matchedSkills: existingAnalysis.matchedSkills ?? [],
+        missingSkills: existingAnalysis.missingSkills ?? [],
+        matchedExperience: existingAnalysis.matchedExperience ?? [],
+        missingRequirements: existingAnalysis.missingRequirements ?? [],
+        suggestions: existingAnalysis.suggestions ?? [],
+        strengths: existingAnalysis.strengths ?? [],
         reused: true,
-      } as any;
+      };
     }
 
     // Use AI to analyze compatibility
@@ -898,24 +926,40 @@ export class CvService {
       (language as Language) || 'en',
     );
 
-    const analysisRecord = this.matchingAnalysisRepository.create({
+    const analysisFields = {
       cvId,
       jobDescriptionId: jobDesc.id,
       userId,
       jobDescriptionSnapshot: this.createJobDescriptionSnapshot(jobDesc),
       score: analysis.score,
-      matchedSkills: analysis.matchedSkills,
-      missingSkills: analysis.missingSkills,
-      suggestions: analysis.suggestions,
-      strengths: analysis.strengths,
+      matchedSkills: analysis.matchedSkills ?? [],
+      missingSkills: analysis.missingSkills ?? [],
+      matchedExperience: analysis.matchedExperience ?? [],
+      missingRequirements: analysis.missingRequirements ?? [],
+      suggestions: analysis.suggestions ?? [],
+      strengths: analysis.strengths ?? [],
       isSnapshot: false,
-    });
-    await this.matchingAnalysisRepository.save(analysisRecord);
+    };
+
+    if (existingAnalysis) {
+      Object.assign(existingAnalysis, analysisFields);
+      await this.matchingAnalysisRepository.save(existingAnalysis);
+    } else {
+      const analysisRecord =
+        this.matchingAnalysisRepository.create(analysisFields);
+      await this.matchingAnalysisRepository.save(analysisRecord);
+    }
 
     return {
       ...analysis,
+      matchedSkills: analysisFields.matchedSkills,
+      missingSkills: analysisFields.missingSkills,
+      matchedExperience: analysisFields.matchedExperience,
+      missingRequirements: analysisFields.missingRequirements,
+      suggestions: analysisFields.suggestions,
+      strengths: analysisFields.strengths,
       reused: false,
-    } as any;
+    };
   }
 
   async generateCoverLetter(
@@ -925,6 +969,7 @@ export class CvService {
     language?: string,
   ): Promise<{
     coverLetter: string;
+    reused?: boolean;
   }> {
     const cv = await this.getCvById(cvId, userId);
 
@@ -943,14 +988,17 @@ export class CvService {
       },
     });
 
-    if (existingCoverLetter) {
+    if (
+      existingCoverLetter &&
+      this.isStoredResultCurrent(cv.updatedAt, existingCoverLetter.updatedAt)
+    ) {
       this.logger.log(
         `Reusing existing cover letter for CV ${cvId} + JobDescription ${jobDesc.id}`,
       );
       return {
         coverLetter: existingCoverLetter.content,
         reused: true,
-      } as any;
+      };
     }
 
     // Use AI to generate cover letter
@@ -959,22 +1007,30 @@ export class CvService {
       jobDescription,
       (language as Language) || 'en',
     );
-
-    const coverLetterRecord = this.coverLetterRepository.create({
+    const content = coverLetter.coverLetter ?? '';
+    const coverLetterFields = {
       cvId,
       jobDescriptionId: jobDesc.id,
       userId,
       jobDescriptionSnapshot: this.createJobDescriptionSnapshot(jobDesc),
-      content: coverLetter.coverLetter,
-      wordCount: coverLetter.coverLetter.split(/\s+/).filter(Boolean).length,
+      content,
+      wordCount: content.split(/\s+/).filter(Boolean).length,
       isSnapshot: false,
-    });
-    await this.coverLetterRepository.save(coverLetterRecord);
+    };
+
+    if (existingCoverLetter) {
+      Object.assign(existingCoverLetter, coverLetterFields);
+      await this.coverLetterRepository.save(existingCoverLetter);
+    } else {
+      const coverLetterRecord =
+        this.coverLetterRepository.create(coverLetterFields);
+      await this.coverLetterRepository.save(coverLetterRecord);
+    }
 
     return {
-      coverLetter: coverLetter.coverLetter,
+      coverLetter: content,
       reused: false,
-    } as any;
+    };
   }
 
   async quickBuildCv(

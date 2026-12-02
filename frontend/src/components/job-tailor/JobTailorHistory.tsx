@@ -93,8 +93,8 @@ function toCompatibility(a: CvMatchingAnalysis): CompatibilityAnalysis {
     score: a.score,
     matchedSkills: a.matchedSkills || [],
     missingSkills: a.missingSkills || [],
-    matchedExperience: [],
-    missingRequirements: [],
+    matchedExperience: a.matchedExperience || [],
+    missingRequirements: a.missingRequirements || [],
     suggestions: a.suggestions || [],
     strengths: a.strengths || [],
   };

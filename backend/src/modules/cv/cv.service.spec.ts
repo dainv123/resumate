@@ -3,16 +3,28 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CvService } from './cv.service';
 import { Cv } from './entities/cv.entity';
+import { JobDescription } from './entities/job-description.entity';
+import { CvMatchingAnalysis } from './entities/cv-matching-analysis.entity';
+import { CvCoverLetter } from './entities/cv-cover-letter.entity';
+import { InterviewPrepPlan } from '../interview-prep/entities/interview-prep-plan.entity';
+import { InterviewQuestionAssignment } from '../interview-prep/entities/interview-question-assignment.entity';
 import { AiService } from '../ai/ai.service';
 import { JobDescriptionService } from './job-description.service';
 import { UsersService } from '../users/users.service';
 import { DocumentParserService } from '../ai/providers/document-parser.service';
 import { FileUploadService } from '../../shared/services/file-upload.service';
+import { ExportService } from '../../shared/services/export.service';
+import { DynamicTemplateService } from '../../shared/services/dynamic-template.service';
+import { TemplatesService } from '../templates/templates.service';
 
 describe('CvService - New Features', () => {
   let service: CvService;
   let aiService: AiService;
   let cvRepository: Repository<Cv>;
+  let analysisFindOne: jest.Mock;
+  let analysisSave: jest.Mock;
+  let coverLetterFindOne: jest.Mock;
+  let coverLetterSave: jest.Mock;
 
   const mockCv = {
     id: 'test-cv-id',
@@ -42,6 +54,7 @@ describe('CvService - New Features', () => {
     },
     version: 1,
     isTailored: false,
+    updatedAt: new Date('2026-01-01T00:00:00.000Z'),
   };
 
   const mockCompatibilityAnalysis = {
@@ -74,6 +87,13 @@ Sincerely,
 John Doe`;
 
   beforeEach(async () => {
+    analysisFindOne = jest.fn().mockResolvedValue(null);
+    analysisSave = jest.fn().mockImplementation((row) => Promise.resolve(row));
+    coverLetterFindOne = jest.fn().mockResolvedValue(null);
+    coverLetterSave = jest
+      .fn()
+      .mockImplementation((row) => Promise.resolve(row));
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CvService,
@@ -86,12 +106,49 @@ John Doe`;
           },
         },
         {
+          provide: getRepositoryToken(JobDescription),
+          useValue: {
+            findOne: jest.fn().mockResolvedValue({
+              id: 'jd-1',
+              title: 'Senior Developer',
+              description: 'Job description text',
+              requirements: { skills: ['React'] },
+            }),
+          },
+        },
+        {
+          provide: getRepositoryToken(CvMatchingAnalysis),
+          useValue: {
+            findOne: analysisFindOne,
+            create: jest.fn().mockImplementation((dto) => dto),
+            save: analysisSave,
+          },
+        },
+        {
+          provide: getRepositoryToken(CvCoverLetter),
+          useValue: {
+            findOne: coverLetterFindOne,
+            create: jest.fn().mockImplementation((dto) => dto),
+            save: coverLetterSave,
+          },
+        },
+        {
+          provide: getRepositoryToken(InterviewPrepPlan),
+          useValue: {},
+        },
+        {
+          provide: getRepositoryToken(InterviewQuestionAssignment),
+          useValue: {},
+        },
+        {
           provide: AiService,
           useValue: {
             analyzeCompatibility: jest
               .fn()
               .mockResolvedValue(mockCompatibilityAnalysis),
-            generateCoverLetter: jest.fn().mockResolvedValue(mockCoverLetter),
+            generateCoverLetter: jest
+              .fn()
+              .mockResolvedValue({ coverLetter: mockCoverLetter }),
           },
         },
         {
@@ -110,6 +167,18 @@ John Doe`;
           provide: FileUploadService,
           useValue: {},
         },
+        {
+          provide: ExportService,
+          useValue: {},
+        },
+        {
+          provide: DynamicTemplateService,
+          useValue: {},
+        },
+        {
+          provide: TemplatesService,
+          useValue: {},
+        },
       ],
     }).compile();
 
@@ -126,7 +195,10 @@ John Doe`;
         'Job description text',
       );
 
-      expect(result).toEqual(mockCompatibilityAnalysis);
+      expect(result).toMatchObject({
+        ...mockCompatibilityAnalysis,
+        reused: false,
+      });
       expect(result.score).toBeGreaterThanOrEqual(0);
       expect(result.score).toBeLessThanOrEqual(10);
       expect(Array.isArray(result.matchedSkills)).toBe(true);
@@ -135,6 +207,13 @@ John Doe`;
       expect(aiService.analyzeCompatibility).toHaveBeenCalledWith(
         mockCv.parsedData,
         'Job description text',
+        'en',
+      );
+      expect(analysisSave).toHaveBeenCalledWith(
+        expect.objectContaining({
+          matchedExperience: mockCompatibilityAnalysis.matchedExperience,
+          missingRequirements: mockCompatibilityAnalysis.missingRequirements,
+        }),
       );
     });
 
@@ -154,20 +233,100 @@ John Doe`;
       expect(result).toHaveProperty('strengths');
     });
 
-    it('should handle AI service errors gracefully', async () => {
+    it('propagates AI analysis failures', async () => {
       jest
         .spyOn(aiService, 'analyzeCompatibility')
         .mockRejectedValueOnce(new Error('AI service error'));
 
+      await expect(
+        service.analyzeCompatibility(
+          'test-cv-id',
+          'test-user-id',
+          'Job description',
+        ),
+      ).rejects.toThrow('AI service error');
+    });
+
+    it('returns stored experience and requirements when the resume is unchanged', async () => {
+      analysisFindOne.mockResolvedValue({
+        score: 6,
+        matchedSkills: ['React'],
+        missingSkills: ['AWS'],
+        matchedExperience: ['Team leadership'],
+        missingRequirements: ['5+ years experience'],
+        suggestions: ['Add metrics'],
+        strengths: ['React'],
+        updatedAt: new Date('2026-02-01T00:00:00.000Z'),
+      });
+
       const result = await service.analyzeCompatibility(
         'test-cv-id',
         'test-user-id',
-        'Job description',
+        'Job description text',
       );
 
-      // Should return fallback analysis
-      expect(result).toBeDefined();
-      expect(result.score).toBe(5);
+      expect(aiService.analyzeCompatibility).not.toHaveBeenCalled();
+      expect(result).toMatchObject({
+        matchedExperience: ['Team leadership'],
+        missingRequirements: ['5+ years experience'],
+        reused: true,
+      });
+    });
+
+    it('regenerates a stored analysis after the resume is edited', async () => {
+      analysisFindOne.mockResolvedValue({
+        score: 4,
+        matchedSkills: ['React'],
+        missingSkills: ['AWS'],
+        matchedExperience: ['Old role'],
+        missingRequirements: ['Degree'],
+        suggestions: ['Old suggestion'],
+        strengths: ['React'],
+        updatedAt: new Date('2025-12-01T00:00:00.000Z'),
+      });
+
+      const result = await service.analyzeCompatibility(
+        'test-cv-id',
+        'test-user-id',
+        'Job description text',
+      );
+
+      expect(aiService.analyzeCompatibility).toHaveBeenCalled();
+      expect(result.reused).toBe(false);
+      expect(result.matchedExperience).toEqual(
+        mockCompatibilityAnalysis.matchedExperience,
+      );
+      expect(analysisSave).toHaveBeenCalledWith(
+        expect.objectContaining({
+          matchedExperience: mockCompatibilityAnalysis.matchedExperience,
+          missingRequirements: mockCompatibilityAnalysis.missingRequirements,
+        }),
+      );
+    });
+
+    it('regenerates analyses that never stored experience detail', async () => {
+      analysisFindOne.mockResolvedValue({
+        score: 6,
+        matchedSkills: ['React'],
+        missingSkills: ['AWS'],
+        matchedExperience: null,
+        missingRequirements: null,
+        suggestions: ['Add metrics'],
+        strengths: ['React'],
+        updatedAt: new Date('2026-02-01T00:00:00.000Z'),
+      });
+
+      const result = await service.analyzeCompatibility(
+        'test-cv-id',
+        'test-user-id',
+        'Job description text',
+      );
+
+      expect(aiService.analyzeCompatibility).toHaveBeenCalled();
+      expect(result.reused).toBe(false);
+      expect(result.matchedExperience).toEqual(
+        mockCompatibilityAnalysis.matchedExperience,
+      );
     });
   });
 
@@ -185,6 +344,7 @@ John Doe`;
       expect(aiService.generateCoverLetter).toHaveBeenCalledWith(
         mockCv.parsedData,
         'Job description text',
+        'en',
       );
     });
 
@@ -198,20 +358,38 @@ John Doe`;
       expect(result.coverLetter).toContain('John Doe');
     });
 
-    it('should handle AI service errors with fallback', async () => {
+    it('propagates AI cover letter failures', async () => {
       jest
         .spyOn(aiService, 'generateCoverLetter')
         .mockRejectedValueOnce(new Error('AI service error'));
 
+      await expect(
+        service.generateCoverLetter(
+          'test-cv-id',
+          'test-user-id',
+          'Job description',
+        ),
+      ).rejects.toThrow('AI service error');
+    });
+
+    it('rewrites a stored cover letter after the resume is edited', async () => {
+      coverLetterFindOne.mockResolvedValue({
+        content: 'Old letter that does not mention the new role.',
+        updatedAt: new Date('2025-12-01T00:00:00.000Z'),
+      });
+
       const result = await service.generateCoverLetter(
         'test-cv-id',
         'test-user-id',
-        'Job description',
+        'Job description text',
       );
 
-      // Should return fallback cover letter
-      expect(result.coverLetter).toContain('Dear Hiring Manager');
-      expect(result.coverLetter).toContain(mockCv.parsedData.name);
+      expect(aiService.generateCoverLetter).toHaveBeenCalled();
+      expect(result.reused).toBe(false);
+      expect(result.coverLetter).toBe(mockCoverLetter);
+      expect(coverLetterSave).toHaveBeenCalledWith(
+        expect.objectContaining({ content: mockCoverLetter }),
+      );
     });
   });
 

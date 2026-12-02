@@ -52,6 +52,16 @@ export class CvMatchingAnalysis {
   @Column('jsonb')
   strengths: string[];
 
+  /**
+   * Null means the row was saved before these lists were persisted.
+   * A later read must regenerate instead of treating that as "no matches".
+   */
+  @Column('jsonb', { nullable: true })
+  matchedExperience: string[] | null;
+
+  @Column('jsonb', { nullable: true })
+  missingRequirements: string[] | null;
+
   @Column('text', { nullable: true })
   notes: string;
 
