@@ -24,8 +24,8 @@ export default function InterviewPrepGate({
   if (!enabled) {
     return (
       <div className="p-6 max-w-lg mx-auto text-center space-y-4">
-        <p className="text-sm text-main">{t("interviewPrep.errors.disabled")}</p>
-        <Link href="/dashboard" className="text-sm text-blue hover:underline">
+        <p className="text-sm text-muted-foreground">{t("interviewPrep.errors.disabled")}</p>
+        <Link href="/dashboard" className="text-sm text-foreground hover:underline">
           {t("interviewPrep.detail.back")}
         </Link>
       </div>

@@ -101,7 +101,8 @@ export interface CompatibilityAnalysis {
   missingRequirements: string[];
   suggestions: string[];
   strengths: string[];
-  reused?: boolean; // Flag to indicate if analysis was reused
+  /** Present when analyze reused an existing (cvId, jobDescriptionId) row. */
+  reused?: boolean;
 }
 
 export interface CvMatchingAnalysis {
@@ -231,28 +232,64 @@ export const cvApi = {
     return response.data;
   },
 
-  tailorCv: async (id: string, jobDescription: string, language?: string): Promise<CV> => {
-    const response = await api.post(`/cv/${id}/tailor`, { jobDescription, language });
+  listJobDescriptions: async (): Promise<JobDescription[]> => {
+    const response = await api.get('/cv/job-descriptions');
     return response.data;
   },
 
-  analyzeCompatibility: async (id: string, jobDescription: string, jobTitle?: string, company?: string, language?: string): Promise<CompatibilityAnalysis> => {
-    const response = await api.post(`/cv/${id}/analyze-compatibility`, {
-      jobDescription,
-      jobTitle,
-      company,
-      language
-    });
+  createJobDescription: async (data: {
+    title: string;
+    description: string;
+    company?: string;
+    location?: string;
+    salary?: string;
+    experience?: string;
+  }): Promise<JobDescription> => {
+    const response = await api.post('/cv/job-descriptions', data);
     return response.data;
   },
 
-  generateCoverLetter: async (id: string, jobDescription: string, jobTitle?: string, company?: string, language?: string): Promise<{ coverLetter: string; reused?: boolean }> => {
-    const response = await api.post(`/cv/${id}/generate-cover-letter`, {
-      jobDescription,
-      jobTitle,
-      company,
-      language
-    });
+  tailorCv: async (
+    id: string,
+    opts: {
+      jobDescription?: string;
+      jobDescriptionId?: string;
+      jobTitle?: string;
+      company?: string;
+      language?: string;
+    }
+  ): Promise<CV> => {
+    const response = await api.post(`/cv/${id}/tailor`, opts);
+    return response.data;
+  },
+
+  analyzeCompatibility: async (
+    id: string,
+    opts: {
+      jobDescription?: string;
+      jobDescriptionId?: string;
+      jobTitle?: string;
+      company?: string;
+      language?: string;
+      forceNew?: boolean;
+    }
+  ): Promise<CompatibilityAnalysis> => {
+    const response = await api.post(`/cv/${id}/analyze-compatibility`, opts);
+    return response.data;
+  },
+
+  generateCoverLetter: async (
+    id: string,
+    opts: {
+      jobDescription?: string;
+      jobDescriptionId?: string;
+      jobTitle?: string;
+      company?: string;
+      language?: string;
+      forceNew?: boolean;
+    }
+  ): Promise<{ coverLetter: string; reused?: boolean }> => {
+    const response = await api.post(`/cv/${id}/generate-cover-letter`, opts);
     return response.data;
   },
 

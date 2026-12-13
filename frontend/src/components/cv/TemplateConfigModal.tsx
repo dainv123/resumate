@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Modal, { ModalFooter } from "@/components/ui/Modal";
 import Button from "@/components/ui/Button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -20,6 +19,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { Palette, Layout, Eye, Download } from "lucide-react";
 import { TemplateConfig } from "@/types/cv.types";
 import { useToast } from "@/contexts/ToastContext";
@@ -178,47 +184,21 @@ const TemplateConfigModal: React.FC<TemplateConfigModalProps> = ({
     languages: t("templateConfig.sections.languages"),
   };
 
-  const modalTitle = (
-    <div className="flex items-center gap-2">
-      <Layout className="h-6 w-6" />
-      <h3>{t("templateConfig.title")}</h3>
-    </div>
-  );
-
-  const modalFooter = (
-    <ModalFooter className="w-full">
-      <Button variant="outline" onClick={onClose} className="px-6">
-        {t("templateConfig.buttons.cancel")}
-      </Button>
-      <Button
-        onClick={handleExport}
-        disabled={isExporting}
-        className="flex items-center gap-2 px-6">
-        {isExporting ? (
-          <>
-            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            {t("templateConfig.buttons.exporting")}
-          </>
-        ) : (
-          <>
-            <Download className="h-4 w-4" />
-            {t("templateConfig.buttons.exportPDF")}
-          </>
-        )}
-      </Button>
-    </ModalFooter>
-  );
-
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={modalTitle}
-      footer={modalFooter}
-      size="2xl"
-      closeOnOverlayClick={true}
-      showCloseButton={true}>
-      <div className="space-y-6">
+    <Drawer
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DrawerContent className="max-h-[92vh]">
+        <DrawerHeader>
+          <DrawerTitle className="flex items-center gap-2">
+            <Layout className="h-5 w-5" aria-hidden />
+            {t("templateConfig.title")}
+          </DrawerTitle>
+        </DrawerHeader>
+        <div className="max-h-[65vh] space-y-6 overflow-y-auto px-4 pb-2">
         <Tabs defaultValue="layout" className="w-full">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="layout" className="flex items-center gap-2">
@@ -540,8 +520,25 @@ const TemplateConfigModal: React.FC<TemplateConfigModalProps> = ({
             </Card>
           </TabsContent>
         </Tabs>
-      </div>
-    </Modal>
+        </div>
+        <DrawerFooter className="flex-row justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose}>
+            {t("templateConfig.buttons.cancel")}
+          </Button>
+          <Button
+            type="button"
+            onClick={handleExport}
+            loading={isExporting}
+            disabled={isExporting}
+          >
+            <Download className="h-4 w-4" aria-hidden />
+            {isExporting
+              ? t("templateConfig.buttons.exporting")
+              : t("templateConfig.buttons.exportPDF")}
+          </Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
   );
 };
 

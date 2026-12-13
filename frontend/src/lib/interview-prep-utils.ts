@@ -96,16 +96,34 @@ export function countQuestionProgress(assignments: QuestionAssignment[]) {
   return { practiced, mastered, total: assignments.length };
 }
 
+/** Detail page tab ids (true tabs — not scroll-spy anchors). */
+export const PREP_TABS = [
+  'overview',
+  'practice',
+  'prepare',
+  'roadmap',
+] as const;
+
+export type PrepTab = (typeof PREP_TABS)[number];
+
+/** @deprecated Use PREP_TABS / PrepTab — kept for older imports. */
 export const PREP_SECTION_IDS = {
-  overview: 'prep-section-overview',
-  practice: 'prep-section-practice',
-  prepare: 'prep-section-prepare',
-  roadmap: 'prep-section-roadmap',
+  overview: 'overview',
+  practice: 'practice',
+  prepare: 'prepare',
+  roadmap: 'roadmap',
 } as const;
 
-export type PrepSectionId =
-  (typeof PREP_SECTION_IDS)[keyof typeof PREP_SECTION_IDS];
+export type PrepSectionId = PrepTab;
 
-export function scrollToPrepSection(id: PrepSectionId) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+export function parsePrepTab(raw: string | null): PrepTab {
+  switch (raw) {
+    case 'overview':
+    case 'practice':
+    case 'prepare':
+    case 'roadmap':
+      return raw;
+    default:
+      return 'overview';
+  }
 }

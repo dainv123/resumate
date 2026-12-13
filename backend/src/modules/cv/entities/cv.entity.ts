@@ -47,11 +47,13 @@ export class Cv {
   @Column('jsonb', { nullable: true })
   jobDescriptionData: any;
 
-  @Column('jsonb', { nullable: true })
-  matchingAnalysis: any;
-
-  @Column('text', { nullable: true })
-  coverLetter: string;
+  /**
+   * Legacy fields — dropped from `cvs` in migration AddForeignKeysAndCleanup.
+   * Live data lives in `cv_matching_analyses` / `cv_cover_letters`.
+   * Keep as non-column props so TypeORM does not SELECT missing columns.
+   */
+  matchingAnalysis?: any;
+  coverLetter?: string;
 
   @Column('jsonb', { nullable: true })
   improvementNotes: {

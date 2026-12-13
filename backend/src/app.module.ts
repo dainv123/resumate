@@ -12,8 +12,10 @@ import { ProjectsModule } from './modules/projects/projects.module';
 import { PortfolioModule } from './modules/portfolio/portfolio.module';
 import { AiModule } from './modules/ai/ai.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { JobApplicationsModule } from './modules/job-applications/job-applications.module';
 import { TemplatesModule } from './modules/templates/templates.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { InAppNotificationsModule } from './modules/in-app-notifications/in-app-notifications.module';
 import { InterviewPrepModule } from './modules/interview-prep/interview-prep.module';
 import { ActivityTrackingInterceptor } from './common/interceptors/activity-tracking.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
@@ -56,8 +58,10 @@ import { RedisModule } from './shared/redis/redis.module';
     PortfolioModule,
     AiModule,
     AnalyticsModule,
+    JobApplicationsModule,
     TemplatesModule,
     NotificationsModule,
+    InAppNotificationsModule,
     InterviewPrepModule,
   ],
   controllers: [AppController],

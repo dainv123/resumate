@@ -3,7 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { CV } from "@/lib/cv";
-import { formatDate } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CVUtils } from "@/utils/cv.utils";
 import CvParsedContent from "./CvParsedContent";
@@ -171,13 +171,17 @@ export default function CVDisplay({
 
     return (
       <div
-        className={`bg-white rounded-lg border border-gray-200 p-6 ${className}`}>
+        className={cn(
+          "rounded-md border border-border bg-card p-6 text-card-foreground",
+          className
+        )}
+      >
         {/* Header */}
-        <div className="flex items-start justify-between mb-6">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-3 mb-2">
-              <FileText className="h-6 w-6 text-blue-600 flex-shrink-0" />
-              <h3 className="text-xl font-bold text-gray-900 truncate">
+        <div className="mb-6 flex items-start justify-between">
+          <div className="min-w-0 flex-1">
+            <div className="mb-2 flex items-center gap-3">
+              <FileText className="h-6 w-6 shrink-0 text-muted-foreground" />
+              <h3 className="!text-foreground truncate text-h2 font-semibold">
                 {cv.parsedData?.contact?.name || cv.originalFileName}
               </h3>
               {cv.isTailored && (

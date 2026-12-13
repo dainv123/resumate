@@ -1,4 +1,10 @@
-import { IsString, IsOptional, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsBoolean,
+  ValidateIf,
+  MinLength,
+} from 'class-validator';
 import type { CVData } from '../../../shared/interfaces/cv-data.interface';
 
 export class CreateCvDto {
@@ -30,13 +36,68 @@ export class UpdateCvDto {
   tailoredForJob?: string;
 }
 
-export class TailorCvDto {
+export class CreateJobDescriptionDto {
   @IsString()
-  jobDescription: string;
+  @MinLength(1)
+  title: string;
+
+  @IsString()
+  @MinLength(1)
+  description: string;
+
+  @IsOptional()
+  @IsString()
+  company?: string;
+
+  @IsOptional()
+  @IsString()
+  location?: string;
+
+  @IsOptional()
+  @IsString()
+  salary?: string;
+
+  @IsOptional()
+  @IsString()
+  experience?: string;
+}
+
+/** Shared: either jobDescriptionId or jobDescription text is required. */
+export class JobRunDto {
+  @IsOptional()
+  @IsString()
+  jobDescriptionId?: string;
+
+  @ValidateIf((o: JobRunDto) => !o.jobDescriptionId)
+  @IsString()
+  @MinLength(1)
+  jobDescription?: string;
+
+  @IsOptional()
+  @IsString()
+  jobTitle?: string;
+
+  @IsOptional()
+  @IsString()
+  company?: string;
 
   @IsOptional()
   @IsString()
   language?: string;
+}
+
+export class TailorCvDto extends JobRunDto {}
+
+export class AnalyzeCompatibilityDto extends JobRunDto {
+  @IsOptional()
+  @IsBoolean()
+  forceNew?: boolean;
+}
+
+export class GenerateCoverLetterDto extends JobRunDto {
+  @IsOptional()
+  @IsBoolean()
+  forceNew?: boolean;
 }
 
 export class QuickBuildCvDto {

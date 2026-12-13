@@ -27,6 +27,9 @@ import {
   UpdateCvDto,
   TailorCvDto,
   QuickBuildCvDto,
+  CreateJobDescriptionDto,
+  AnalyzeCompatibilityDto,
+  GenerateCoverLetterDto,
 } from './dto/cv.dto';
 import type {
   CVData,
@@ -102,6 +105,19 @@ export class CvController {
   }
 
   /** Static paths must be registered before @Get(':id') */
+  @Get('job-descriptions')
+  async listJobDescriptions(@GetUser('id') userId: string) {
+    return this.cvService.getUserJobDescriptions(userId);
+  }
+
+  @Post('job-descriptions')
+  async createJobDescription(
+    @GetUser('id') userId: string,
+    @Body() dto: CreateJobDescriptionDto,
+  ) {
+    return this.cvService.createJobDescription(userId, dto);
+  }
+
   @Get('job-descriptions/:id')
   async getJobDescription(
     @Param('id') id: string,
@@ -219,7 +235,7 @@ export class CvController {
     @Body() tailorCvDto: TailorCvDto,
     @GetUser() user: User,
   ) {
-    return this.cvService.tailorCv(id, user.id, tailorCvDto.jobDescription);
+    return this.cvService.tailorCv(id, user.id, tailorCvDto);
   }
 
   @Post(':id/duplicate')
@@ -259,25 +275,17 @@ export class CvController {
   async analyzeCompatibility(
     @Param('id') id: string,
     @GetUser('id') userId: string,
-    @Body()
-    body: {
-      jobDescription: string;
-      jobTitle?: string;
-      company?: string;
-      language?: string;
-    },
+    @Body() body: AnalyzeCompatibilityDto,
   ) {
-    // Generate analysis (will reuse if JobDescription exists)
     const analysis = await this.cvService.analyzeCompatibility(
       id,
       userId,
-      body.jobDescription,
-      body.language,
+      body,
     );
 
     return {
       ...analysis,
-      reused: (analysis as any).reused || false, // Add flag to indicate if reused
+      reused: analysis.reused || false,
     };
   }
 
@@ -286,25 +294,13 @@ export class CvController {
   async generateCoverLetter(
     @Param('id') id: string,
     @GetUser('id') userId: string,
-    @Body()
-    body: {
-      jobDescription: string;
-      jobTitle?: string;
-      company?: string;
-      language?: string;
-    },
+    @Body() body: GenerateCoverLetterDto,
   ) {
-    // Generate cover letter (will reuse if JobDescription exists)
-    const result = await this.cvService.generateCoverLetter(
-      id,
-      userId,
-      body.jobDescription,
-      body.language,
-    );
+    const result = await this.cvService.generateCoverLetter(id, userId, body);
 
     return {
       ...result,
-      reused: (result as any).reused || false, // Add flag to indicate if reused
+      reused: result.reused || false,
     };
   }
 

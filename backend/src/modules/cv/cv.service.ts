@@ -21,6 +21,10 @@ import {
   UpdateCvDto,
   TailorCvDto,
   QuickBuildCvDto,
+  CreateJobDescriptionDto,
+  AnalyzeCompatibilityDto,
+  GenerateCoverLetterDto,
+  JobRunDto,
 } from './dto/cv.dto';
 import { DocumentParserService } from '../ai/providers/document-parser.service';
 import { FileUploadService } from '../../shared/services/file-upload.service';
@@ -299,11 +303,13 @@ export class CvService {
     }
 
     const cv = await this.getCvById(cvId, userId);
+    const jobDesc = await this.resolveJobForRun(userId, tailorCvDto);
+    const jdText = jobDesc.description;
 
     // Use AI to tailor CV for specific job
     const tailoredData = await this.aiService.tailorCvForJob(
       cv.parsedData,
-      tailorCvDto.jobDescription,
+      jdText,
       tailorCvDto.language || 'en',
     );
 
@@ -315,7 +321,8 @@ export class CvService {
       parsedData: tailoredData,
       version: cv.version + 1,
       isTailored: true,
-      tailoredForJob: tailorCvDto.jobDescription,
+      tailoredForJob: jdText,
+      jobDescriptionId: jobDesc.id,
     });
 
     const savedCv = await this.cvRepository.save(tailoredCv);
@@ -681,68 +688,37 @@ export class CvService {
   async tailorCv(
     cvId: string,
     userId: string,
-    jobDescription: string,
+    dto: TailorCvDto,
   ): Promise<Cv> {
-    try {
-      // Debug: Log parameters to see what's being passed
-      console.log('=== DEBUG tailorCv ===');
-      console.log('cvId:', cvId, 'type:', typeof cvId);
-      console.log('userId:', userId, 'type:', typeof userId);
-      console.log(
-        'jobDescription:',
-        jobDescription,
-        'type:',
-        typeof jobDescription,
-      );
-      console.log('=== END DEBUG ===');
+    const originalCv = await this.getCvById(cvId, userId);
+    const jobDesc = await this.resolveJobForRun(userId, dto);
+    const jdText = jobDesc.description;
 
-      const originalCv = await this.getCvById(cvId, userId);
+    const tailoredData = await this.aiService.tailorCvContent(
+      originalCv.parsedData,
+      jdText,
+    );
 
-      // Create JobDescription
-      const jobDesc = await this.jobDescriptionService.createJobDescription(
-        userId,
-        this.deriveJobTitle(jobDescription),
-        jobDescription,
-      );
+    const improvementNotes = this.generateImprovementNotes(tailoredData);
+    const tailoredFileName = this.generateTailoredFileName(
+      originalCv.originalFileName,
+      originalCv.version + 1,
+    );
 
-      console.log('Created JobDescription:', jobDesc);
-      console.log('JobDescription ID:', jobDesc.id);
-      console.log('JobDescription ID type:', typeof jobDesc.id);
+    const tailoredCv = this.cvRepository.create({
+      userId,
+      originalFileName: tailoredFileName,
+      fileUrl: originalCv.fileUrl,
+      parsedData: tailoredData,
+      version: originalCv.version + 1,
+      isTailored: true,
+      tailoredForJob: jdText.substring(0, 100),
+      originalCvId: originalCv.id,
+      jobDescriptionId: jobDesc.id,
+      improvementNotes,
+    });
 
-      // Use AI to tailor CV content
-      const tailoredData = await this.aiService.tailorCvContent(
-        originalCv.parsedData,
-        jobDescription,
-      );
-
-      // Generate improvement notes for tailored CV
-      const improvementNotes = this.generateImprovementNotes(tailoredData);
-
-      // Generate clean tailored filename with version suffix
-      const tailoredFileName = this.generateTailoredFileName(
-        originalCv.originalFileName,
-        originalCv.version + 1,
-      );
-
-      // Create new tailored CV with links
-      const tailoredCv = this.cvRepository.create({
-        userId,
-        originalFileName: tailoredFileName,
-        fileUrl: originalCv.fileUrl, // Same file URL
-        parsedData: tailoredData,
-        version: originalCv.version + 1,
-        isTailored: true,
-        tailoredForJob: jobDescription.substring(0, 100), // Store first 100 chars of JD
-        originalCvId: originalCv.id, // Link to CV that user selected
-        jobDescriptionId: jobDesc.id, // Link to JobDescription
-        improvementNotes,
-      });
-
-      return this.cvRepository.save(tailoredCv);
-    } catch (error) {
-      console.error('Error in tailorCv:', error);
-      throw error;
-    }
+    return this.cvRepository.save(tailoredCv);
   }
 
   /**
@@ -809,8 +785,9 @@ export class CvService {
   private async findOrCreateJobDescription(
     userId: string,
     jobDescription: string,
+    title?: string,
+    company?: string,
   ): Promise<JobDescription> {
-    // Try to find existing JobDescription with similar content
     const existingJD = await this.jobDescriptionRepository.findOne({
       where: {
         userId,
@@ -822,11 +799,36 @@ export class CvService {
       return existingJD;
     }
 
-    // Create new JobDescription
     return this.jobDescriptionService.createJobDescription(
       userId,
-      this.deriveJobTitle(jobDescription),
+      title?.trim() || this.deriveJobTitle(jobDescription),
       jobDescription,
+      company?.trim() || undefined,
+    );
+  }
+
+  /** Resolve JD for tailor / analyze / cover: by id or find-or-create from text. */
+  private async resolveJobForRun(
+    userId: string,
+    dto: JobRunDto,
+  ): Promise<JobDescription> {
+    if (dto.jobDescriptionId) {
+      return this.jobDescriptionService.getJobDescriptionById(
+        dto.jobDescriptionId,
+        userId,
+      );
+    }
+    const text = dto.jobDescription?.trim();
+    if (!text) {
+      throw new BadRequestException(
+        'jobDescription or jobDescriptionId is required',
+      );
+    }
+    return this.findOrCreateJobDescription(
+      userId,
+      text,
+      dto.jobTitle,
+      dto.company,
     );
   }
 
@@ -847,8 +849,7 @@ export class CvService {
   async analyzeCompatibility(
     cvId: string,
     userId: string,
-    jobDescription: string,
-    language?: string,
+    dto: AnalyzeCompatibilityDto,
   ): Promise<{
     score: number;
     matchedSkills: string[];
@@ -857,45 +858,43 @@ export class CvService {
     missingRequirements: string[];
     suggestions: string[];
     strengths: string[];
+    reused?: boolean;
   }> {
     const cv = await this.getCvById(cvId, userId);
+    const jobDesc = await this.resolveJobForRun(userId, dto);
+    const jdText = jobDesc.description;
 
-    // Find or create JobDescription
-    const jobDesc = await this.findOrCreateJobDescription(
-      userId,
-      jobDescription,
-    );
+    if (!dto.forceNew) {
+      const existingAnalysis = await this.matchingAnalysisRepository.findOne({
+        where: {
+          cvId,
+          jobDescriptionId: jobDesc.id,
+          userId,
+        },
+        order: { createdAt: 'DESC' },
+      });
 
-    // Check if analysis already exists for this (CV, JobDescription, User) combination
-    const existingAnalysis = await this.matchingAnalysisRepository.findOne({
-      where: {
-        cvId,
-        jobDescriptionId: jobDesc.id,
-        userId,
-      },
-    });
-
-    if (existingAnalysis) {
-      this.logger.log(
-        `Reusing existing analysis for CV ${cvId} + JobDescription ${jobDesc.id}`,
-      );
-      return {
-        score: existingAnalysis.score,
-        matchedSkills: existingAnalysis.matchedSkills,
-        missingSkills: existingAnalysis.missingSkills,
-        matchedExperience: [],
-        missingRequirements: [],
-        suggestions: existingAnalysis.suggestions,
-        strengths: existingAnalysis.strengths,
-        reused: true,
-      } as any;
+      if (existingAnalysis) {
+        this.logger.log(
+          `Reusing existing analysis for CV ${cvId} + JobDescription ${jobDesc.id}`,
+        );
+        return {
+          score: existingAnalysis.score,
+          matchedSkills: existingAnalysis.matchedSkills,
+          missingSkills: existingAnalysis.missingSkills,
+          matchedExperience: [],
+          missingRequirements: [],
+          suggestions: existingAnalysis.suggestions,
+          strengths: existingAnalysis.strengths,
+          reused: true,
+        };
+      }
     }
 
-    // Use AI to analyze compatibility
     const analysis = await this.aiService.analyzeCompatibility(
       cv.parsedData,
-      jobDescription,
-      (language as Language) || 'en',
+      jdText,
+      (dto.language as Language) || 'en',
     );
 
     const analysisRecord = this.matchingAnalysisRepository.create({
@@ -915,49 +914,46 @@ export class CvService {
     return {
       ...analysis,
       reused: false,
-    } as any;
+    };
   }
 
   async generateCoverLetter(
     cvId: string,
     userId: string,
-    jobDescription: string,
-    language?: string,
+    dto: GenerateCoverLetterDto,
   ): Promise<{
     coverLetter: string;
+    reused?: boolean;
   }> {
     const cv = await this.getCvById(cvId, userId);
+    const jobDesc = await this.resolveJobForRun(userId, dto);
+    const jdText = jobDesc.description;
 
-    // Find or create JobDescription
-    const jobDesc = await this.findOrCreateJobDescription(
-      userId,
-      jobDescription,
-    );
+    if (!dto.forceNew) {
+      const existingCoverLetter = await this.coverLetterRepository.findOne({
+        where: {
+          cvId,
+          jobDescriptionId: jobDesc.id,
+          userId,
+        },
+        order: { createdAt: 'DESC' },
+      });
 
-    // Check if cover letter already exists for this (CV, JobDescription, User) combination
-    const existingCoverLetter = await this.coverLetterRepository.findOne({
-      where: {
-        cvId,
-        jobDescriptionId: jobDesc.id,
-        userId,
-      },
-    });
-
-    if (existingCoverLetter) {
-      this.logger.log(
-        `Reusing existing cover letter for CV ${cvId} + JobDescription ${jobDesc.id}`,
-      );
-      return {
-        coverLetter: existingCoverLetter.content,
-        reused: true,
-      } as any;
+      if (existingCoverLetter) {
+        this.logger.log(
+          `Reusing existing cover letter for CV ${cvId} + JobDescription ${jobDesc.id}`,
+        );
+        return {
+          coverLetter: existingCoverLetter.content,
+          reused: true,
+        };
+      }
     }
 
-    // Use AI to generate cover letter
     const coverLetter = await this.aiService.generateCoverLetter(
       cv.parsedData,
-      jobDescription,
-      (language as Language) || 'en',
+      jdText,
+      (dto.language as Language) || 'en',
     );
 
     const coverLetterRecord = this.coverLetterRepository.create({
@@ -974,7 +970,18 @@ export class CvService {
     return {
       coverLetter: coverLetter.coverLetter,
       reused: false,
-    } as any;
+    };
+  }
+
+  async createJobDescription(
+    userId: string,
+    dto: CreateJobDescriptionDto,
+  ): Promise<JobDescription> {
+    return this.jobDescriptionService.createFromDto(userId, dto);
+  }
+
+  async getUserJobDescriptions(userId: string): Promise<JobDescription[]> {
+    return this.jobDescriptionService.getUserJobDescriptions(userId);
   }
 
   async quickBuildCv(

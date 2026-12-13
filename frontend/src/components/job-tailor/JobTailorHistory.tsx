@@ -85,7 +85,7 @@ function cvFileName(
   if (sourceCvId && sourceById?.get(sourceCvId)?.originalFileName) {
     return sourceById.get(sourceCvId)!.originalFileName;
   }
-  return cv?.originalFileName || "—";
+  return cv?.originalFileName || "-";
 }
 
 function toCompatibility(a: CvMatchingAnalysis): CompatibilityAnalysis {

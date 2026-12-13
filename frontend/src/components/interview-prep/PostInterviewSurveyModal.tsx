@@ -45,17 +45,17 @@ export default function PostInterviewSurveyModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={t("interviewPrep.p2.survey.title")}>
-      <p className="text-sm text-main mb-4">{t("interviewPrep.p2.survey.subtitle")}</p>
+      <p className="text-sm text-muted-foreground mb-4">{t("interviewPrep.p2.survey.subtitle")}</p>
 
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-dark mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             {t("interviewPrep.p2.survey.outcome")}
           </label>
           <select
             value={outcome}
             onChange={(e) => setOutcome(e.target.value as PostInterviewOutcome)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+            className="w-full border border-border rounded-lg px-3 py-2 text-sm">
             {OUTCOMES.map((o) => (
               <option key={o} value={o}>
                 {t(`interviewPrep.p2.survey.outcomes.${o}`)}
@@ -65,7 +65,7 @@ export default function PostInterviewSurveyModal({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-dark mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             {t("interviewPrep.p2.survey.difficulty")}
           </label>
           <input
@@ -76,18 +76,18 @@ export default function PostInterviewSurveyModal({
             onChange={(e) => setDifficulty(Number(e.target.value))}
             className="w-full"
           />
-          <p className="text-xs text-main mt-1">{difficulty}/5</p>
+          <p className="text-xs text-muted-foreground mt-1">{difficulty}/5</p>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-dark mb-1">
+          <label className="block text-sm font-medium text-foreground mb-1">
             {t("interviewPrep.p2.survey.notes")}
           </label>
           <textarea
             rows={3}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+            className="w-full border border-border rounded-lg px-3 py-2 text-sm"
             placeholder={t("interviewPrep.p2.survey.notesPlaceholder")}
           />
         </div>

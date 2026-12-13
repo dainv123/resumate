@@ -1,14 +1,12 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { Project } from "@/lib/projects";
 import { CV } from "@/lib/cv";
 import { formatDate } from "@/lib/utils";
 import { Edit, Trash2, ExternalLink, Github, FileText } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { CVUtils } from "@/utils/cv.utils";
 import CVBadge from "@/components/cv/CVBadge";
 
 interface ProjectCardProps {
