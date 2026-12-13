@@ -1,15 +1,14 @@
 "use client";
 
+import { ListFilter } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { JobsAction, JobsFilterState } from "./jobs-derive";
-import { isFilterActive } from "./jobs-derive";
 
 type JobsFilterPopoverProps = {
   value: JobsFilterState;
@@ -27,11 +26,11 @@ const ACTION_OPTIONS: { action: JobsAction; labelKey: string }[] = [
 export default function JobsFilterPopover({
   value,
   onChange,
-  onClear,
+  onClear: _onClear,
   disabled,
 }: JobsFilterPopoverProps) {
   const { t } = useLanguage();
-  const active = isFilterActive(value);
+  const actionsActive = value.actions.length > 0;
 
   const toggleAction = (action: JobsAction) => {
     const has = value.actions.includes(action);
@@ -47,25 +46,20 @@ export default function JobsFilterPopover({
     <Popover>
       <PopoverTrigger asChild>
         <Button type="button" variant="outline" size="sm" disabled={disabled}>
+          <ListFilter className="h-4 w-4" aria-hidden />
           {t("jobs.filter.trigger")}
-          {active ? " ·" : null}
+          {actionsActive ? ` (${value.actions.length})` : null}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 space-y-4">
-        <Input
-          value={value.search}
-          onChange={(e) => onChange({ ...value, search: e.target.value })}
-          placeholder={t("jobs.filter.searchPlaceholder")}
-          aria-label={t("jobs.filter.searchPlaceholder")}
-        />
+      <PopoverContent align="end" className="w-64 space-y-3">
+        <p className="text-xs font-medium text-muted-foreground">
+          {t("jobs.filter.actionsHeading")}
+        </p>
         <div className="space-y-2">
-          <p className="text-caption text-muted-foreground">
-            {t("jobs.filter.actionsHeading")}
-          </p>
           {ACTION_OPTIONS.map((opt) => (
             <label
               key={opt.action}
-              className="flex items-center gap-2 text-body-sm text-foreground"
+              className="flex items-center gap-2 text-sm text-foreground"
             >
               <input
                 type="checkbox"
@@ -77,8 +71,14 @@ export default function JobsFilterPopover({
             </label>
           ))}
         </div>
-        {active ? (
-          <Button type="button" variant="ghost" size="sm" onClick={onClear}>
+        {actionsActive ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="w-full"
+            onClick={() => onChange({ ...value, actions: [] })}
+          >
             {t("jobs.filter.clear")}
           </Button>
         ) : null}

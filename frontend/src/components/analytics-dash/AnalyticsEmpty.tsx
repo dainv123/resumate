@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BarChart3 } from "lucide-react";
+import { BarChart3, Briefcase } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 
@@ -18,7 +18,10 @@ export default function AnalyticsEmpty() {
         </p>
       </div>
       <Button asChild variant="primary">
-        <Link href="/dashboard/jobs">{t("analyticsDash.empty.cta")}</Link>
+        <Link href="/dashboard/jobs">
+          <Briefcase aria-hidden />
+          {t("analyticsDash.empty.cta")}
+        </Link>
       </Button>
     </div>
   );

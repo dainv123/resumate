@@ -171,3 +171,6 @@ local/
 # External question bank download cache (regenerate via import script)
 backend/src/modules/interview-prep/data/external-raw/
 
+# Local sample/export dumps (may contain personal CV data)
+docs/v2/datalog/
+

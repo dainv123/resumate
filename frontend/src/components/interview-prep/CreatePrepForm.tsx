@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { cvApi, type CV, type JobDescription } from "@/lib/cv";
 import type { QuestionPack } from "@/lib/interview-prep";
@@ -38,6 +38,8 @@ type CreatePrepFormProps = {
   onCancel?: () => void;
   /** When true, omit outer card chrome (used inside Drawer). */
   embedded?: boolean;
+  /** Gate JD list fetch (drawer closed = false). Default true. */
+  fetchJobDescriptions?: boolean;
 };
 
 export default function CreatePrepForm({
@@ -46,6 +48,7 @@ export default function CreatePrepForm({
   onSubmit,
   onCancel,
   embedded,
+  fetchJobDescriptions = true,
 }: CreatePrepFormProps) {
   const { t } = useLanguage();
   const queryClient = useQueryClient();
@@ -59,6 +62,7 @@ export default function CreatePrepForm({
   const { data: jobDescriptions = [] } = useQuery({
     queryKey: ["job-descriptions"],
     queryFn: () => cvApi.listJobDescriptions(),
+    enabled: fetchJobDescriptions,
   });
 
   const createJdMutation = useMutation({
@@ -236,15 +240,16 @@ export default function CreatePrepForm({
             onClick={onCancel}
             disabled={loading}
           >
+            <X />
             {t("common.cancel")}
           </Button>
         ) : null}
         <Button
           type="submit"
-          variant="primary"
           loading={loading}
           disabled={!canSubmit || loading}
         >
+          <Plus />
           {t("interviewPrep.create.submit")}
         </Button>
       </div>

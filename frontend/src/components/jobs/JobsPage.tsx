@@ -24,22 +24,18 @@ import {
   filterJdListRows,
   filterJobsRows,
   JOBS_MODE_KEY,
-  JOBS_VIEW_KEY,
   mergeJobsRows,
   parseJobsMode,
-  parseJobsView,
   rowLink,
   type JdListRow,
   type JobsFilterState,
   type JobsMode,
   type JobsRow,
-  type JobsViewId,
 } from "./jobs-derive";
 
 export default function JobsPage() {
   const { t } = useLanguage();
   const [mode, setMode] = useState<JobsMode>("jd");
-  const [view, setView] = useState<JobsViewId>("all");
   const [filter, setFilter] = useState<JobsFilterState>(emptyJobsFilter);
   const [jdSearch, setJdSearch] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -49,7 +45,6 @@ export default function JobsPage() {
 
   useEffect(() => {
     setMode(parseJobsMode(localStorage.getItem(JOBS_MODE_KEY)));
-    setView(parseJobsView(localStorage.getItem(JOBS_VIEW_KEY)));
   }, []);
 
   const {
@@ -120,8 +115,8 @@ export default function JobsPage() {
   );
 
   const visibleActivity = useMemo(
-    () => filterJobsRows(activityRows, view, filter),
-    [activityRows, view, filter]
+    () => filterJobsRows(activityRows, "all", filter),
+    [activityRows, filter]
   );
 
   const jdRows = useMemo(
@@ -137,12 +132,6 @@ export default function JobsPage() {
   const handleModeChange = (next: JobsMode) => {
     setMode(next);
     localStorage.setItem(JOBS_MODE_KEY, next);
-    setSelected(new Set());
-  };
-
-  const handleViewChange = (next: JobsViewId) => {
-    setView(next);
-    localStorage.setItem(JOBS_VIEW_KEY, next);
     setSelected(new Set());
   };
 
@@ -225,8 +214,6 @@ export default function JobsPage() {
         mode={mode}
         onModeChange={handleModeChange}
         count={mode === "jd" ? visibleJds.length : visibleActivity.length}
-        view={view}
-        onViewChange={handleViewChange}
         filter={filter}
         onFilterChange={setFilter}
         onFilterClear={clearFilters}

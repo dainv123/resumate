@@ -694,20 +694,49 @@ export class CvService {
     const jobDesc = await this.resolveJobForRun(userId, dto);
     const jdText = jobDesc.description;
 
+    // One tailored CV per (originalCv, jobDescription): reuse unless forceNew.
+    const existing = await this.cvRepository.findOne({
+      where: {
+        userId,
+        originalCvId: originalCv.id,
+        jobDescriptionId: jobDesc.id,
+        isTailored: true,
+      },
+      order: { updatedAt: 'DESC' },
+    });
+
+    if (existing && !dto.forceNew) {
+      this.logger.log(
+        `Reusing tailored CV ${existing.id} for CV ${cvId} + JobDescription ${jobDesc.id}`,
+      );
+      return existing;
+    }
+
     const tailoredData = await this.aiService.tailorCvContent(
       originalCv.parsedData,
       jdText,
     );
 
     const improvementNotes = this.generateImprovementNotes(tailoredData);
-    const tailoredFileName = this.generateTailoredFileName(
-      originalCv.originalFileName,
-      originalCv.version + 1,
-    );
+
+    if (existing) {
+      existing.parsedData = tailoredData;
+      existing.tailoredForJob = jdText.substring(0, 100);
+      existing.improvementNotes = improvementNotes;
+      existing.version = originalCv.version + 1;
+      existing.originalFileName = this.generateTailoredFileName(
+        originalCv.originalFileName,
+        originalCv.version + 1,
+      );
+      return this.cvRepository.save(existing);
+    }
 
     const tailoredCv = this.cvRepository.create({
       userId,
-      originalFileName: tailoredFileName,
+      originalFileName: this.generateTailoredFileName(
+        originalCv.originalFileName,
+        originalCv.version + 1,
+      ),
       fileUrl: originalCv.fileUrl,
       parsedData: tailoredData,
       version: originalCv.version + 1,
@@ -897,22 +926,41 @@ export class CvService {
       (dto.language as Language) || 'en',
     );
 
-    const analysisRecord = this.matchingAnalysisRepository.create({
-      cvId,
-      jobDescriptionId: jobDesc.id,
-      userId,
-      jobDescriptionSnapshot: this.createJobDescriptionSnapshot(jobDesc),
-      score: analysis.score,
-      matchedSkills: analysis.matchedSkills,
-      missingSkills: analysis.missingSkills,
-      suggestions: analysis.suggestions,
-      strengths: analysis.strengths,
-      isSnapshot: false,
+    // Column is int; AI may return decimals (e.g. 6.5).
+    const score = Math.round(Number(analysis.score));
+
+    // Unique (cvId, jobDescriptionId, userId): regen updates in place.
+    let analysisRecord = await this.matchingAnalysisRepository.findOne({
+      where: { cvId, jobDescriptionId: jobDesc.id, userId },
     });
+    if (analysisRecord) {
+      analysisRecord.jobDescriptionSnapshot =
+        this.createJobDescriptionSnapshot(jobDesc);
+      analysisRecord.score = score;
+      analysisRecord.matchedSkills = analysis.matchedSkills;
+      analysisRecord.missingSkills = analysis.missingSkills;
+      analysisRecord.suggestions = analysis.suggestions;
+      analysisRecord.strengths = analysis.strengths;
+      analysisRecord.isSnapshot = false;
+    } else {
+      analysisRecord = this.matchingAnalysisRepository.create({
+        cvId,
+        jobDescriptionId: jobDesc.id,
+        userId,
+        jobDescriptionSnapshot: this.createJobDescriptionSnapshot(jobDesc),
+        score,
+        matchedSkills: analysis.matchedSkills,
+        missingSkills: analysis.missingSkills,
+        suggestions: analysis.suggestions,
+        strengths: analysis.strengths,
+        isSnapshot: false,
+      });
+    }
     await this.matchingAnalysisRepository.save(analysisRecord);
 
     return {
       ...analysis,
+      score,
       reused: false,
     };
   }
@@ -956,15 +1004,30 @@ export class CvService {
       (dto.language as Language) || 'en',
     );
 
-    const coverLetterRecord = this.coverLetterRepository.create({
-      cvId,
-      jobDescriptionId: jobDesc.id,
-      userId,
-      jobDescriptionSnapshot: this.createJobDescriptionSnapshot(jobDesc),
-      content: coverLetter.coverLetter,
-      wordCount: coverLetter.coverLetter.split(/\s+/).filter(Boolean).length,
-      isSnapshot: false,
+    // Unique (cvId, jobDescriptionId, userId): forceNew updates in place, never inserts a 2nd row.
+    let coverLetterRecord = await this.coverLetterRepository.findOne({
+      where: { cvId, jobDescriptionId: jobDesc.id, userId },
     });
+    const wordCount = coverLetter.coverLetter
+      .split(/\s+/)
+      .filter(Boolean).length;
+    if (coverLetterRecord) {
+      coverLetterRecord.jobDescriptionSnapshot =
+        this.createJobDescriptionSnapshot(jobDesc);
+      coverLetterRecord.content = coverLetter.coverLetter;
+      coverLetterRecord.wordCount = wordCount;
+      coverLetterRecord.isSnapshot = false;
+    } else {
+      coverLetterRecord = this.coverLetterRepository.create({
+        cvId,
+        jobDescriptionId: jobDesc.id,
+        userId,
+        jobDescriptionSnapshot: this.createJobDescriptionSnapshot(jobDesc),
+        content: coverLetter.coverLetter,
+        wordCount,
+        isSnapshot: false,
+      });
+    }
     await this.coverLetterRepository.save(coverLetterRecord);
 
     return {

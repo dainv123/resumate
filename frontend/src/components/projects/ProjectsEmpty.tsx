@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderKanban } from "lucide-react";
+import { FolderKanban, Plus } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 
@@ -21,6 +21,7 @@ export default function ProjectsEmpty({ onAdd }: ProjectsEmptyProps) {
         </p>
       </div>
       <Button type="button" variant="primary" onClick={onAdd}>
+        <Plus aria-hidden />
         {t("projectsGrid.empty.cta")}
       </Button>
     </div>

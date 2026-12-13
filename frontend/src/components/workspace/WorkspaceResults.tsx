@@ -1,10 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import type { CompatibilityAnalysis, CV } from "@/lib/cv";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import { TruncatedTooltip } from "@/components/ui/truncated-tooltip";
-import CVDisplay from "@/components/cv/CVDisplay";
 import { formatTrackedJdSubtitle } from "./workspace-derive";
 
 type WorkspaceResultsProps = {
@@ -14,7 +14,7 @@ type WorkspaceResultsProps = {
   tailoredCv: CV | null;
   analysis: CompatibilityAnalysis | null;
   coverLetter: string;
-  sessionNote: string;
+  onOpenJd: () => void;
   onOpenAnalysis: () => void;
   onOpenCoverLetter: () => void;
 };
@@ -26,7 +26,7 @@ export default function WorkspaceResults({
   tailoredCv,
   analysis,
   coverLetter,
-  sessionNote,
+  onOpenJd,
   onOpenAnalysis,
   onOpenCoverLetter,
 }: WorkspaceResultsProps) {
@@ -37,7 +37,6 @@ export default function WorkspaceResults({
     !tailoredCv &&
     !analysis &&
     !hasCover &&
-    !sessionNote &&
     !jobDescription.trim();
 
   const jobLabel =
@@ -62,11 +61,44 @@ export default function WorkspaceResults({
       key: "cv",
       item: t("workspace.results.rowCv"),
       value: selectedCv?.originalFileName || t("workspace.results.statusMissing"),
+      action: selectedCv ? (
+        <Button asChild variant="outline" size="sm">
+          <Link
+            href={`/dashboard/cv/${selectedCv.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("workspace.results.openCv")}
+          </Link>
+        </Button>
+      ) : null,
     },
     {
       key: "job",
       item: t("workspace.results.rowJob"),
       value: jobLabel,
+      action: jobDescription.trim() ? (
+        <Button type="button" variant="outline" size="sm" onClick={onOpenJd}>
+          {t("workspace.results.openJd")}
+        </Button>
+      ) : null,
+    },
+    {
+      key: "tailor",
+      item: t("workspace.results.rowTailor"),
+      value:
+        tailoredCv?.originalFileName || t("workspace.results.statusMissing"),
+      action: tailoredCv ? (
+        <Button asChild variant="outline" size="sm">
+          <Link
+            href={`/dashboard/cv/${tailoredCv.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("workspace.results.openTailoredCv")}
+          </Link>
+        </Button>
+      ) : null,
     },
     {
       key: "analysis",
@@ -77,12 +109,6 @@ export default function WorkspaceResults({
           {t("workspace.results.openAnalysis")}
         </Button>
       ) : null,
-    },
-    {
-      key: "tailor",
-      item: t("workspace.results.rowTailor"),
-      value:
-        tailoredCv?.originalFileName || t("workspace.results.statusMissing"),
     },
     {
       key: "cover",
@@ -100,13 +126,6 @@ export default function WorkspaceResults({
           {t("workspace.results.openCoverLetter")}
         </Button>
       ) : null,
-    },
-    {
-      key: "note",
-      item: t("workspace.results.rowNote"),
-      value: sessionNote.trim()
-        ? sessionNote.trim()
-        : t("workspace.results.statusMissing"),
     },
   ];
 
@@ -159,9 +178,6 @@ export default function WorkspaceResults({
         </div>
       )}
 
-      {tailoredCv ? (
-        <CVDisplay cv={tailoredCv} mode="short" showActions={false} />
-      ) : null}
     </div>
   );
 }

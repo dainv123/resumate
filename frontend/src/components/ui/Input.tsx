@@ -1,11 +1,17 @@
 "use client";
 
+/**
+ * Base = official shadcn new-york input.
+ * Optional `label` / `error` / `helperText` / `leftIcon` / `rightIcon` are
+ * Resumate wrappers — prefer composing Label + Input yourself for new code.
+ */
+
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
 const inputClassName =
-  "flex h-9 w-full rounded-sm border border-input bg-background px-3 py-1 text-body text-foreground shadow-none transition-colors file:border-0 file:bg-transparent file:text-body file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
 
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -35,7 +41,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const control = (
       <div className="relative w-full">
         {leftIcon ? (
-          <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+          <div className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-muted-foreground [&_svg]:size-4">
             {leftIcon}
           </div>
         ) : null}
@@ -44,8 +50,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           id={inputId}
           className={cn(
             inputClassName,
-            leftIcon && "pl-10",
-            rightIcon && "pr-10",
+            leftIcon && "pl-9",
+            rightIcon && "pr-9",
             error && "border-destructive focus-visible:ring-destructive",
             className
           )}
@@ -54,7 +60,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {...props}
         />
         {rightIcon ? (
-          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+          <div className="pointer-events-none absolute right-3 top-1/2 z-10 -translate-y-1/2 text-muted-foreground [&_svg]:size-4">
             {rightIcon}
           </div>
         ) : null}
@@ -70,10 +76,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label ? <Label htmlFor={inputId}>{label}</Label> : null}
         {control}
         {error ? (
-          <p className="text-body-sm text-destructive">{error}</p>
+          <p className="text-sm text-destructive">{error}</p>
         ) : null}
         {helperText && !error ? (
-          <p className="text-body-sm text-muted-foreground">{helperText}</p>
+          <p className="text-sm text-muted-foreground">{helperText}</p>
         ) : null}
       </div>
     );
@@ -95,7 +101,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         id={areaId}
         className={cn(
-          "flex min-h-[5.5rem] w-full rounded-sm border border-input bg-background px-3 py-2 text-body text-foreground shadow-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+          "flex min-h-[60px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-base placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
           error && "border-destructive focus-visible:ring-destructive",
           className
         )}
@@ -114,10 +120,10 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label ? <Label htmlFor={areaId}>{label}</Label> : null}
         {control}
         {error ? (
-          <p className="text-body-sm text-destructive">{error}</p>
+          <p className="text-sm text-destructive">{error}</p>
         ) : null}
         {helperText && !error ? (
-          <p className="text-body-sm text-muted-foreground">{helperText}</p>
+          <p className="text-sm text-muted-foreground">{helperText}</p>
         ) : null}
       </div>
     );
@@ -125,5 +131,5 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 );
 Textarea.displayName = "Textarea";
 
-export { Input, Textarea, inputClassName };
+export { Input, Textarea };
 export default Input;

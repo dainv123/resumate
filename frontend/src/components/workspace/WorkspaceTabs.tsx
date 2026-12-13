@@ -1,16 +1,18 @@
 "use client";
 
 import { useLanguage } from "@/contexts/LanguageContext";
-import { cn } from "@/lib/utils";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { WorkspaceTab } from "./workspace-derive";
 
 const TAB_KEYS: Record<WorkspaceTab, string> = {
   overview: "workspace.tabs.overview",
   cv: "workspace.tabs.cv",
   results: "workspace.tabs.results",
+  notes: "workspace.tabs.notes",
 };
 
-const TABS: WorkspaceTab[] = ["overview", "cv", "results"];
+/** Tab order: Overview → CV → Results → Notes. */
+const TABS: WorkspaceTab[] = ["overview", "cv", "results", "notes"];
 
 type WorkspaceTabsProps = {
   tab: WorkspaceTab;
@@ -24,32 +26,23 @@ export default function WorkspaceTabs({
   const { t } = useLanguage();
 
   return (
-    <div
-      role="tablist"
-      aria-label={t("workspace.title")}
-      className="flex gap-1 border-b border-border"
+    <Tabs
+      value={tab}
+      onValueChange={(v) => onTabChange(v as WorkspaceTab)}
+      className="w-full"
     >
-      {TABS.map((id) => {
-        const active = tab === id;
-        return (
-          <button
+      <TabsList aria-label={t("workspace.title")} className="h-8">
+        {TABS.map((id) => (
+          <TabsTrigger
             key={id}
-            type="button"
-            role="tab"
-            aria-selected={active}
+            value={id}
             id={`workspace-tab-${id}`}
-            onClick={() => onTabChange(id)}
-            className={cn(
-              "px-3 py-2 text-body-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              active
-                ? "border-b-2 border-primary text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            )}
+            className="px-3"
           >
             {t(TAB_KEYS[id])}
-          </button>
-        );
-      })}
-    </div>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }

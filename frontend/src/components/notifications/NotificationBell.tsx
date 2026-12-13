@@ -104,10 +104,10 @@ export default function NotificationBell() {
           className="relative"
           aria-label={t("shell.notifications.aria")}
         >
-          <Bell className="h-4 w-4" />
+          <Bell />
           {badge ? (
             <span
-              className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-medium text-white"
+              className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-medium text-destructive-foreground"
               aria-hidden
             >
               {badge}
@@ -139,26 +139,53 @@ export default function NotificationBell() {
         ) : (
           items.slice(0, 8).map((n) => {
             const label = itemLabel(n, t);
+            const unread = !n.readAt;
             return (
               <DropdownMenuItem
                 key={n.id}
                 className={cn(
-                  "flex cursor-pointer flex-col items-start gap-0.5 py-2",
-                  !n.readAt && "bg-muted/40"
+                  "flex cursor-pointer items-start gap-2 py-2",
+                  unread ? "bg-accent/50" : "opacity-70"
                 )}
                 onSelect={() => onOpenItem(n)}
               >
-                <div className="flex w-full items-start justify-between gap-2">
-                  <span className="text-body-sm font-medium text-foreground">
-                    {label.title}
-                  </span>
-                  <span className="shrink-0 text-caption text-muted-foreground">
-                    {relativeTime(n.createdAt, t("shell.notifications.justNow"))}
+                <span
+                  className={cn(
+                    "mt-1.5 size-1.5 shrink-0 rounded-full",
+                    unread ? "bg-primary" : "bg-transparent"
+                  )}
+                  aria-hidden
+                />
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="flex w-full items-start justify-between gap-2">
+                    <span
+                      className={cn(
+                        "text-sm",
+                        unread
+                          ? "font-semibold text-foreground"
+                          : "font-normal text-muted-foreground"
+                      )}
+                    >
+                      {label.title}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {relativeTime(
+                        n.createdAt,
+                        t("shell.notifications.justNow")
+                      )}
+                    </span>
+                  </div>
+                  <span
+                    className={cn(
+                      "line-clamp-2 text-xs",
+                      unread
+                        ? "text-muted-foreground"
+                        : "text-muted-foreground/80"
+                    )}
+                  >
+                    {label.body}
                   </span>
                 </div>
-                <span className="line-clamp-2 text-caption text-muted-foreground">
-                  {label.body}
-                </span>
               </DropdownMenuItem>
             );
           })

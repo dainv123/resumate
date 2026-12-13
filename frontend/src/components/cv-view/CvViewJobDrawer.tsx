@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import type { JobDescription } from "@/lib/cv";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
@@ -68,7 +69,12 @@ export default function CvViewJobDrawer({
         </div>
 
         <DrawerFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            <X />
             {t("common.close")}
           </Button>
         </DrawerFooter>

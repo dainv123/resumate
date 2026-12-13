@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Upload } from "lucide-react";
-import { cvApi } from "@/lib/cv";
 import {
   interviewPrepApi,
   type CreateInterviewPrepPayload,
@@ -17,8 +16,16 @@ import {
   shouldShowPrepWizard,
   consumeInterviewPrepPrefill,
 } from "@/lib/interview-prep-onboarding";
+import { useCvs } from "@/hooks/useCvs";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import InterviewPrepGate from "./InterviewPrepGate";
 import InterviewPrepOnboardingWizard from "./InterviewPrepOnboardingWizard";
@@ -43,10 +50,7 @@ export default function PrepListPage() {
     isLoading: cvsLoading,
     isError: cvsError,
     refetch: refetchCvs,
-  } = useQuery({
-    queryKey: ["cvs"],
-    queryFn: cvApi.getUserCvs,
-  });
+  } = useCvs();
 
   const {
     data: plans = [],
@@ -56,6 +60,8 @@ export default function PrepListPage() {
   } = useQuery({
     queryKey: ["interview-prep"],
     queryFn: interviewPrepApi.listPlans,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
   });
 
   useEffect(() => {
@@ -75,7 +81,10 @@ export default function PrepListPage() {
       consumeInterviewPrepPrefill();
       finishOnboarding();
       setCreateOpen(false);
-      void queryClient.invalidateQueries({ queryKey: ["interview-prep"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["interview-prep"],
+        exact: true,
+      });
       toast(t("interviewPrep.list.createSuccess"));
       router.push(`/dashboard/interview-prep/${plan.id}`);
     },
@@ -91,7 +100,10 @@ export default function PrepListPage() {
   const deleteMutation = useMutation({
     mutationFn: (planId: string) => interviewPrepApi.deletePlan(planId),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["interview-prep"] });
+      void queryClient.invalidateQueries({
+        queryKey: ["interview-prep"],
+        exact: true,
+      });
       toast(t("interviewPrep.list.deleteSuccess"));
       setDeletingId(null);
     },
@@ -124,22 +136,22 @@ export default function PrepListPage() {
         className={`space-y-4 ${showWizard ? "pointer-events-none opacity-40" : ""}`}
       >
         {isError ? (
-          <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/40 bg-card px-4 py-3">
-            <p className="text-body-sm text-foreground">
-              {t("interviewPrep.list.error")}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (cvsError) void refetchCvs();
-                if (plansError) void refetchPlans();
-              }}
-            >
-              {t("interviewPrep.list.retry")}
-            </Button>
-          </div>
+          <Card>
+            <CardContent className="flex items-center justify-between gap-3 p-4">
+              <p className="text-sm">{t("interviewPrep.list.error")}</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (cvsError) void refetchCvs();
+                  if (plansError) void refetchPlans();
+                }}
+              >
+                {t("interviewPrep.list.retry")}
+              </Button>
+            </CardContent>
+          </Card>
         ) : null}
 
         <PrepListToolbar
@@ -149,28 +161,34 @@ export default function PrepListPage() {
         />
 
         {!cvsLoading && cvs.length === 0 ? (
-          <div className="flex flex-col gap-3 rounded-md border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-body-sm font-medium text-foreground">
-                {t("interviewPrep.onboarding.needCvTitle")}
-              </p>
-              <p className="text-caption text-muted-foreground">
-                {t("interviewPrep.onboarding.needCvDesc")}
-              </p>
-            </div>
-            <Button asChild variant="primary" size="sm">
-              <Link href="/dashboard/cv">
-                <Upload aria-hidden />
-                {t("interviewPrep.onboarding.uploadCv")}
-              </Link>
-            </Button>
-          </div>
+          <Card>
+            <CardHeader className="flex flex-col gap-3 space-y-0 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <CardTitle className="text-sm">
+                  {t("interviewPrep.onboarding.needCvTitle")}
+                </CardTitle>
+                <CardDescription>
+                  {t("interviewPrep.onboarding.needCvDesc")}
+                </CardDescription>
+              </div>
+              <Button asChild size="sm" className="shrink-0">
+                <Link href="/dashboard/cv">
+                  <Upload />
+                  {t("interviewPrep.onboarding.uploadCv")}
+                </Link>
+              </Button>
+            </CardHeader>
+          </Card>
         ) : null}
 
         {isLoading ? (
           <div className="space-y-3" aria-busy="true">
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-28 w-full rounded-md" />
+              <Card key={i}>
+                <CardHeader className="p-4">
+                  <Skeleton className="h-12 w-full" />
+                </CardHeader>
+              </Card>
             ))}
           </div>
         ) : pageEmpty ? (

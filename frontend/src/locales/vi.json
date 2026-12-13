@@ -1907,9 +1907,8 @@
     "appliedWeek": {
       "heading": "Ứng tuyển tuần này",
       "emptyTitle": "Chưa có ứng tuyển tuần này",
-      "emptyBody": "Tùy chỉnh một CV để theo dõi tại đây.",
-      "emptyCta": "Mở Job Tailor",
-      "row": "{{name}} · Đã tùy chỉnh"
+      "emptyBody": "Theo dõi ứng tuyển từ Jobs để hiện ở đây.",
+      "emptyCta": "Mở Jobs"
     },
     "empty": {
       "title": "Bắt đầu",
@@ -1943,7 +1942,7 @@
       "title": "Đơn ứng tuyển",
       "track": "Theo dõi đơn",
       "stage": "Giai đoạn",
-      "none": "—",
+      "none": "-",
       "cvOptional": "CV (tuỳ chọn)",
       "cvNone": "Không chọn CV",
       "stages": {
@@ -2200,9 +2199,21 @@
     "tabs": {
       "overview": "Tổng quan",
       "cv": "CV",
-      "results": "Kết quả"
+      "results": "Kết quả",
+      "notes": "Ghi chú"
+    },
+    "notes": {
+      "title": "Ghi chú phiên",
+      "add": "Thêm ghi chú",
+      "empty": "Chưa có ghi chú cho CV và việc này."
     },
     "overview": {
+      "sectionCv": "CV",
+      "sectionJd": "Mô tả công việc",
+      "sectionRun": "Chạy",
+      "changeCv": "Đổi",
+      "pickCv": "Chọn CV",
+      "noCv": "Chưa chọn CV.",
       "jdLabel": "Mô tả công việc (JD)",
       "jdPlaceholder": "Dán nội dung JD vào đây…",
       "jdModeLabel": "Nguồn JD",
@@ -2221,11 +2232,12 @@
       "analyze": "Phân tích khớp",
       "tailor": "Tailor CV",
       "coverLetter": "Tạo cover letter",
-      "generateNewHeading": "Tạo mới (bỏ reuse)",
+      "generateNewHeading": "Tạo lại",
       "showFields": "Thêm field",
       "hideFields": "Ẩn field",
-      "generateNewAnalyze": "Tạo phân tích mới",
-      "generateNewCover": "Tạo cover letter mới"
+      "generateNewTailor": "Tạo lại CV đã tailor",
+      "generateNewAnalyze": "Tạo lại phân tích",
+      "generateNewCover": "Tạo lại cover letter"
     },
     "cvPanel": {
       "search": "Tìm CV…",
@@ -2239,6 +2251,9 @@
       "empty": "Chưa có kết quả. Chạy Tailor, Phân tích hoặc Cover letter ở Tổng quan.",
       "openAnalysis": "Mở phân tích",
       "openCoverLetter": "Mở cover letter",
+      "openCv": "Mở CV",
+      "openJd": "Mở JD",
+      "openTailoredCv": "Mở CV",
       "sessionNotes": "Ghi chú phiên",
       "tableCaption": "Tóm tắt phiên",
       "colItem": "Hạng mục",
@@ -2251,7 +2266,7 @@
       "rowCover": "Cover letter",
       "rowNote": "Ghi chú",
       "statusDone": "Xong",
-      "statusMissing": "-",
+      "statusMissing": "Chưa có",
       "pastedJd": "JD đã dán",
       "score": "Điểm {{score}}"
     },
@@ -2291,13 +2306,13 @@
         "body": "Kết quả đã sẵn sàng.",
         "cta": "Mở Kết quả"
       },
-      "quickLog": "Ghi nhanh"
+      "quickLog": "Thêm ghi chú"
     },
     "quickLog": {
-      "title": "Ghi nhanh",
-      "hint": "Lưu trên thiết bị này cho CV và JD hiện tại.",
-      "placeholder": "Ghi chú",
-      "save": "Lưu",
+      "title": "Thêm ghi chú",
+      "hint": "Thêm một ghi chú cho CV và JD này trên thiết bị.",
+      "placeholder": "Viết ghi chú…",
+      "save": "Thêm",
       "cancel": "Hủy",
       "needSession": "Chọn CV và dán mô tả công việc trước."
     },
@@ -2393,18 +2408,17 @@
       "fieldCount": "{{n}} trường",
       "add": "Thêm",
       "addItem": "Thêm {{label}}",
-      "addFieldFor": "Thêm trường cho {{name}}",
-      "addContactField": "Thêm trường liên hệ",
       "remove": "Xóa",
-      "removeField": "Xóa trường",
-      "removeFieldTitle": "Xóa trường \"{{name}}\"?",
-      "removeFieldBody": "Trường này sẽ bị xóa khỏi form.",
+      "removeEntry": "Xóa mục",
+      "removeEntryTitle": "Xóa {{name}}?",
+      "removeEntryBody": "Mục này sẽ bị xóa khỏi CV.",
+      "removeItem": "Xóa",
       "removeAll": "Xóa tất cả",
       "removeAllTitle": "Xóa tất cả {{name}}?",
       "removeAllBody": "Mọi mục trong phần này sẽ bị xóa.",
       "placeholder": "Nhập {{label}}…",
-      "fieldNamePlaceholder": "Tên trường (ví dụ: name, description)",
-      "noFields": "Chưa có trường. Hãy thêm trường đầu tiên.",
+      "itemPlaceholder": "{{label}} mới…",
+      "noFields": "Mục này chưa có trường.",
       "structureHint": "Mục mới dùng cùng cấu trúc với mục đầu tiên."
     }
   },
@@ -2493,7 +2507,7 @@
       "up": "↑ {{n}}% so với kỳ trước",
       "down": "↓ {{n}}% so với kỳ trước",
       "flat": "Không đổi so với kỳ trước",
-      "na": "—"
+      "na": "-"
     },
     "funnel": {
       "title": "Phễu ứng tuyển",

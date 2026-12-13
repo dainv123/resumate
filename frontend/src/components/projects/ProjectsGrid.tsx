@@ -28,29 +28,30 @@ export default function ProjectsGrid({
   if (loading) {
     return (
       <div
-        className="grid grid-cols-1 gap-6 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
         aria-busy="true"
         aria-label={t("projectsGrid.title")}
       >
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="overflow-hidden rounded-md border border-border"
+            className="overflow-hidden rounded-xl border border-border"
           >
-            <Skeleton className="aspect-[16/10] w-full rounded-none" />
-            <div className="space-y-3 p-4">
-              <Skeleton className="h-5 w-3/4" />
+            <div className="flex items-center gap-3 bg-muted/60 px-3 py-3">
+              <Skeleton className="size-10 rounded-md" />
+              <Skeleton className="h-5 w-24 rounded-full" />
+            </div>
+            <div className="space-y-2 p-3">
+              <Skeleton className="h-4 w-3/4" />
               <Skeleton className="h-3 w-1/2" />
               <div className="flex gap-1.5">
-                <Skeleton className="h-5 w-14 rounded-full" />
                 <Skeleton className="h-5 w-12 rounded-full" />
-                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="h-5 w-14 rounded-full" />
               </div>
-              <Skeleton className="h-3 w-2/3" />
             </div>
-            <div className="flex justify-between border-t border-border p-3">
+            <div className="flex justify-between p-3 pt-0">
               <Skeleton className="h-8 w-16" />
-              <Skeleton className="h-8 w-8" />
+              <Skeleton className="size-8" />
             </div>
           </div>
         ))}
@@ -59,7 +60,7 @@ export default function ProjectsGrid({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {projects.map((project) => (
         <ProjectGridCard
           key={project.id}

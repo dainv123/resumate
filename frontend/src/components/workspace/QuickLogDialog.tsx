@@ -16,7 +16,6 @@ import {
 type QuickLogDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialNote: string;
   canSave: boolean;
   onSave: (note: string) => void;
 };
@@ -24,16 +23,15 @@ type QuickLogDialogProps = {
 export default function QuickLogDialog({
   open,
   onOpenChange,
-  initialNote,
   canSave,
   onSave,
 }: QuickLogDialogProps) {
   const { t } = useLanguage();
-  const [note, setNote] = useState(initialNote);
+  const [note, setNote] = useState("");
 
   useEffect(() => {
-    if (open) setNote(initialNote);
-  }, [open, initialNote]);
+    if (open) setNote("");
+  }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -64,7 +62,7 @@ export default function QuickLogDialog({
           <Button
             type="button"
             variant="primary"
-            disabled={!canSave}
+            disabled={!canSave || !note.trim()}
             onClick={() => {
               onSave(note);
               onOpenChange(false);

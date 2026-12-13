@@ -11,6 +11,10 @@ import { cvApi } from "@/lib/cv";
 import { useCvsPaginated } from "@/hooks/useCvs";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
+import { Card, CardContent } from "@/components/ui/card";
+import JobsDetailDrawer, {
+  type JobsDetailPayload,
+} from "@/components/jobs/JobsDetailDrawer";
 import QuickLogDialog from "./QuickLogDialog";
 import WorkspaceAnalysisDrawer from "./WorkspaceAnalysisDrawer";
 import WorkspaceCoverLetterDrawer from "./WorkspaceCoverLetterDrawer";
@@ -22,6 +26,7 @@ import WorkspaceProcessingCorner, {
 } from "./WorkspaceProcessingCorner";
 import WorkspaceRail from "./WorkspaceRail";
 import WorkspaceRailSheet from "./WorkspaceRailSheet";
+import WorkspaceNotesPanel from "./WorkspaceNotesPanel";
 import WorkspaceResults from "./WorkspaceResults";
 import WorkspaceTabs from "./WorkspaceTabs";
 import {
@@ -30,10 +35,14 @@ import {
   filterCvs,
   formatTrackedJdSubtitle,
   hasJobDescription,
-  readSessionNote,
+  railActionVisibility,
+  appendSessionNote,
+  readSessionNotes,
+  restoreSessionArtifacts,
+  sessionPairKey,
   workflowCompletion,
-  writeSessionNote,
   type NextActionKind,
+  type SessionNote,
   type WorkspaceTab,
 } from "./workspace-derive";
 
@@ -46,8 +55,11 @@ export default function WorkspacePage() {
 
   const appliedCvIdFromUrl = useRef<string | null>(null);
   const appliedJdIdFromUrl = useRef<string | null>(null);
+  const hydratedPairRef = useRef<string | null>(null);
 
-  const [tab, setTab] = useState<WorkspaceTab>("overview");
+  const [tab, setTab] = useState<WorkspaceTab>(() =>
+    searchParams.get("cvId") ? "overview" : "cv"
+  );
   const [selectedCv, setSelectedCv] = useState<CV | null>(null);
   const [jobDescription, setJobDescription] = useState("");
   const [tailoredCv, setTailoredCv] = useState<CV | null>(null);
@@ -58,7 +70,7 @@ export default function WorkspacePage() {
   const [tailoredOnly, setTailoredOnly] = useState(false);
   const [autoSelected, setAutoSelected] = useState(false);
   const [trackedJd, setTrackedJd] = useState<JobDescription | null>(null);
-  const [sessionNote, setSessionNote] = useState("");
+  const [sessionNotes, setSessionNotes] = useState<SessionNote[]>([]);
   const [railOpen, setRailOpen] = useState(false);
   const [quickLogOpen, setQuickLogOpen] = useState(false);
   const [processingOpen, setProcessingOpen] = useState(false);
@@ -66,6 +78,7 @@ export default function WorkspacePage() {
     useState<ProcessingKind>("tailor");
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [coverOpen, setCoverOpen] = useState(false);
+  const [jdDetail, setJdDetail] = useState<JobsDetailPayload | null>(null);
 
   const {
     data: cvsData,
@@ -86,6 +99,16 @@ export default function WorkspacePage() {
   const { data: jobDescriptions = [] } = useQuery({
     queryKey: ["job-descriptions"],
     queryFn: () => cvApi.listJobDescriptions(),
+  });
+
+  const { data: analyses = [], isFetched: analysesFetched } = useQuery({
+    queryKey: ["job-tailor-analyses"],
+    queryFn: () => cvApi.getUserAnalyses(),
+  });
+
+  const { data: coverLetters = [], isFetched: coverLettersFetched } = useQuery({
+    queryKey: ["job-tailor-cover-letters"],
+    queryFn: () => cvApi.getUserCoverLetters(),
   });
 
   const syncQuery = useCallback(
@@ -143,11 +166,49 @@ export default function WorkspacePage() {
 
   useEffect(() => {
     if (!selectedCv || !hasJobDescription(jobDescription)) {
-      setSessionNote("");
+      setSessionNotes([]);
       return;
     }
-    setSessionNote(readSessionNote(selectedCv.id, jobDescription));
+    setSessionNotes(readSessionNotes(selectedCv.id, jobDescription));
   }, [selectedCv, jobDescription]);
+
+  // Restore tailored / analysis / cover for the same CV+JD after reload.
+  useEffect(() => {
+    if (!selectedCv || !trackedJd?.id) {
+      if (hydratedPairRef.current !== null) {
+        hydratedPairRef.current = null;
+        setTailoredCv(null);
+        setCompatibilityAnalysis(null);
+        setCoverLetter("");
+      }
+      return;
+    }
+    if (!analysesFetched || !coverLettersFetched || isLoading) return;
+
+    const key = sessionPairKey(selectedCv.id, trackedJd.id);
+    if (hydratedPairRef.current === key) return;
+    hydratedPairRef.current = key;
+
+    const restored = restoreSessionArtifacts({
+      cvs,
+      analyses,
+      coverLetters,
+      cvId: selectedCv.id,
+      jobDescriptionId: trackedJd.id,
+    });
+    setTailoredCv(restored.tailoredCv);
+    setCompatibilityAnalysis(restored.analysis);
+    setCoverLetter(restored.coverLetter);
+  }, [
+    selectedCv,
+    trackedJd?.id,
+    cvs,
+    analyses,
+    coverLetters,
+    analysesFetched,
+    coverLettersFetched,
+    isLoading,
+  ]);
 
   const workflowState = useMemo(
     () => ({
@@ -170,7 +231,7 @@ export default function WorkspacePage() {
   const completion = workflowCompletion(workflowState);
   const currentStep = currentWorkflowStep(workflowState);
   const nextKind = deriveNextAction(workflowState);
-  const canRun = Boolean(selectedCv && hasJobDescription(jobDescription));
+  const railVisibility = railActionVisibility(workflowState);
   const subtitle = formatTrackedJdSubtitle(trackedJd);
 
   const selectExistingJd = useCallback(
@@ -234,6 +295,7 @@ export default function WorkspacePage() {
         jobDescriptionId: payload.jobDescriptionId,
         jobTitle: payload.jobTitle,
         company: payload.company,
+        forceNew: payload.forceNew,
         language,
       }),
     onSuccess: (data) => {
@@ -314,12 +376,12 @@ export default function WorkspacePage() {
     return true;
   };
 
-  const runTailor = () => {
+  const runTailor = (opts?: { forceNew?: boolean }) => {
     if (!requireSession() || !selectedCv) return;
     tailorMutation.reset();
     setProcessingKind("tailor");
     setProcessingOpen(true);
-    tailorMutation.mutate({ cvId: selectedCv.id, ...runBody() });
+    tailorMutation.mutate({ cvId: selectedCv.id, ...runBody(opts) });
   };
 
   const runAnalyze = (opts?: {
@@ -384,8 +446,15 @@ export default function WorkspacePage() {
   const rail = (
     <WorkspaceRail
       kind={nextKind}
+      visibility={railVisibility}
       onAction={handleRailAction}
-      onQuickLog={() => setQuickLogOpen(true)}
+      onAnalyze={runAnalyze}
+      onTailor={runTailor}
+      onCoverLetter={runCoverLetter}
+      onQuickLog={() => {
+        setTab("notes");
+        setQuickLogOpen(true);
+      }}
       busy={busy}
     />
   );
@@ -393,17 +462,19 @@ export default function WorkspacePage() {
   return (
     <div className="space-y-4">
       {isError ? (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/40 bg-card px-4 py-3">
-          <p className="text-body-sm text-foreground">{t("workspace.error")}</p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-          >
-            {t("workspace.retry")}
-          </Button>
-        </div>
+        <Card>
+          <CardContent className="flex items-center justify-between gap-3 p-4">
+            <p className="text-sm">{t("workspace.error")}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void refetch()}
+            >
+              {t("workspace.retry")}
+            </Button>
+          </CardContent>
+        </Card>
       ) : null}
 
       <WorkspaceHeader
@@ -414,22 +485,26 @@ export default function WorkspacePage() {
       />
 
       {pageEmpty ? (
-        <div className="flex flex-col items-center gap-4 py-16 text-center">
-          <FileText className="h-12 w-12 text-muted-foreground" aria-hidden />
-          <div className="space-y-1">
-            <h2 className="text-h2 text-foreground">{t("workspace.empty.title")}</h2>
-            <p className="text-body-sm text-muted-foreground">
-              {t("workspace.empty.body")}
-            </p>
-          </div>
-          <Button asChild variant="primary">
-            <Link href="/dashboard/cv">{t("workspace.empty.cta")}</Link>
-          </Button>
-        </div>
+        <Card className="mx-auto max-w-lg">
+          <CardContent className="flex flex-col items-center gap-4 p-6 text-center">
+            <FileText className="size-10 text-muted-foreground" aria-hidden />
+            <div className="space-y-1">
+              <h2 className="text-base font-semibold">
+                {t("workspace.empty.title")}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {t("workspace.empty.body")}
+              </p>
+            </div>
+            <Button asChild>
+              <Link href="/dashboard/cv">{t("workspace.empty.cta")}</Link>
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
         <>
           <WorkspaceTabs tab={tab} onTabChange={setTab} />
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(240px,1fr)]">
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(240px,1fr)]">
             <div className="min-w-0">
               {tab === "overview" ? (
                 <WorkspaceOverview
@@ -439,13 +514,9 @@ export default function WorkspacePage() {
                   onCreateJd={(data) => createJdMutation.mutate(data)}
                   creatingJd={createJdMutation.isPending}
                   jobDescription={jobDescription}
-                  canRun={canRun}
-                  running={busy}
-                  onAnalyze={runAnalyze}
-                  onTailor={runTailor}
-                  onCoverLetter={runCoverLetter}
                   autoSelected={autoSelected}
                   selectedCvLabel={selectedCv?.originalFileName}
+                  onChangeCv={() => setTab("cv")}
                 />
               ) : null}
               {tab === "cv" ? (
@@ -471,9 +542,27 @@ export default function WorkspacePage() {
                   tailoredCv={tailoredCv}
                   analysis={compatibilityAnalysis}
                   coverLetter={coverLetter}
-                  sessionNote={sessionNote}
+                  onOpenJd={() =>
+                    setJdDetail({
+                      kind: "jd",
+                      title:
+                        trackedJd?.title ||
+                        t("workspace.results.pastedJd"),
+                      company: trackedJd?.company,
+                      body: jobDescription,
+                    })
+                  }
                   onOpenAnalysis={() => setAnalysisOpen(true)}
                   onOpenCoverLetter={() => setCoverOpen(true)}
+                />
+              ) : null}
+              {tab === "notes" ? (
+                <WorkspaceNotesPanel
+                  notes={sessionNotes}
+                  canAdd={Boolean(
+                    selectedCv && hasJobDescription(jobDescription)
+                  )}
+                  onAdd={() => setQuickLogOpen(true)}
                 />
               ) : null}
             </div>
@@ -489,12 +578,13 @@ export default function WorkspacePage() {
       <QuickLogDialog
         open={quickLogOpen}
         onOpenChange={setQuickLogOpen}
-        initialNote={sessionNote}
         canSave={Boolean(selectedCv && hasJobDescription(jobDescription))}
         onSave={(note) => {
           if (!selectedCv) return;
-          writeSessionNote(selectedCv.id, jobDescription, note);
-          setSessionNote(note.trim());
+          setSessionNotes(
+            appendSessionNote(selectedCv.id, jobDescription, note)
+          );
+          setTab("notes");
         }}
       />
 
@@ -522,6 +612,12 @@ export default function WorkspacePage() {
         open={coverOpen}
         onOpenChange={setCoverOpen}
         coverLetter={coverLetter}
+      />
+      <JobsDetailDrawer
+        detail={jdDetail}
+        onOpenChange={(open) => {
+          if (!open) setJdDetail(null);
+        }}
       />
     </div>
   );

@@ -74,4 +74,4 @@ Mục tiêu: giảm chỉnh tay, giữ tone chuyên nghiệp, nói cùng ngôn n
 - Interview Prep: [INTERVIEW_PREP_FEATURE.md](./INTERVIEW_PREP_FEATURE.md)
 - Job Tailor extras: [JOB_TAILOR_FEATURES.md](./JOB_TAILOR_FEATURES.md)
 
-Các file status/i18n cũ trong `requiments/` có thể lệch — ưu tiên code + README khi conflict.
+Các file status/i18n cũ trong `spec/` có thể lệch — ưu tiên code + README khi conflict.

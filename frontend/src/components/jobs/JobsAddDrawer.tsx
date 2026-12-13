@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { cvApi } from "@/lib/cv";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -105,22 +106,23 @@ export default function JobsAddDrawer({
             required
           />
         </div>
-        <DrawerFooter className="flex-row justify-end gap-2 sm:flex-row">
+        <DrawerFooter>
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={createMutation.isPending}
           >
+            <X />
             {t("common.cancel")}
           </Button>
           <Button
             type="button"
-            variant="primary"
             loading={createMutation.isPending}
             disabled={!canSave}
             onClick={() => createMutation.mutate()}
           >
+            <Save />
             {t("jobs.addDrawer.save")}
           </Button>
         </DrawerFooter>

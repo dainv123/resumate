@@ -18,7 +18,7 @@ type TruncatedTooltipProps = {
 function shouldShowTooltip(text: string): boolean {
   const trimmed = text.trim();
   if (!trimmed) return false;
-  if (trimmed === "-" || trimmed === "—" || trimmed === "–") return false;
+  if (trimmed === "-" || trimmed === "-" || trimmed === "–") return false;
   return true;
 }
 
@@ -44,7 +44,7 @@ export function TruncatedTooltip({
       <TooltipTrigger asChild>
         <Comp className={classNames}>{text}</Comp>
       </TooltipTrigger>
-      <TooltipContent side={side} className="max-w-xs break-words">
+      <TooltipContent side={side} className="max-w-sm break-words text-xs leading-snug">
         {text}
       </TooltipContent>
     </Tooltip>

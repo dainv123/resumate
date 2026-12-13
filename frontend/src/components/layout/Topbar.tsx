@@ -14,7 +14,6 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import {
   Breadcrumb,
@@ -35,6 +34,11 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import QuickAddMenu from "./QuickAddMenu";
@@ -54,11 +58,9 @@ type TopbarProps = {
 };
 
 function sectionLabelKey(pathname: string): string | null {
-  // Workspace lives at /dashboard/job-tailor; Jobs nav points at /dashboard/jobs.
   if (pathname.startsWith("/dashboard/job-tailor")) {
     return "shell.nav.jobs";
   }
-  // Prefer breadcrumb copy key for Interview Prep (also in PRIMARY_NAV).
   if (pathname.startsWith("/dashboard/interview-prep")) {
     return "shell.breadcrumb.interviewPrep";
   }
@@ -159,7 +161,7 @@ export default function Topbar({
   const item = itemCrumb(pathname, t);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background px-4 lg:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background px-4">
       <Button
         type="button"
         variant="ghost"
@@ -168,34 +170,24 @@ export default function Topbar({
         aria-label={t("shell.openMenu")}
         onClick={onOpenMobileNav}
       >
-        <Menu className="h-5 w-5" />
+        <Menu />
       </Button>
 
       <Breadcrumb className="min-w-0 flex-1">
-        <BreadcrumbList className="!text-muted-foreground">
+        <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink
-              href="/dashboard"
-              className="!text-muted-foreground no-underline hover:!text-foreground"
-            >
-              {t("shell.home")}
-            </BreadcrumbLink>
+            <BreadcrumbLink href="/dashboard">{t("shell.home")}</BreadcrumbLink>
           </BreadcrumbItem>
           {section && (
             <>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
                 {item ? (
-                  <BreadcrumbLink
-                    href={sectionHref(pathname)}
-                    className="!text-muted-foreground no-underline hover:!text-foreground"
-                  >
+                  <BreadcrumbLink href={sectionHref(pathname)}>
                     {section}
                   </BreadcrumbLink>
                 ) : (
-                  <BreadcrumbPage className="!text-foreground">
-                    {section}
-                  </BreadcrumbPage>
+                  <BreadcrumbPage>{section}</BreadcrumbPage>
                 )}
               </BreadcrumbItem>
             </>
@@ -204,40 +196,29 @@ export default function Topbar({
             <>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage className="!text-foreground">{item}</BreadcrumbPage>
+                <BreadcrumbPage>{item}</BreadcrumbPage>
               </BreadcrumbItem>
             </>
           )}
         </BreadcrumbList>
       </Breadcrumb>
 
-      <button
-        type="button"
-        aria-label={t("shell.openCommandPalette")}
-        onClick={onOpenCommandPalette}
-        className={cn(
-          "hidden h-9 w-full max-w-[320px] items-center gap-2 rounded-sm border border-input bg-muted/40 px-3 text-left text-body-sm text-muted-foreground transition-colors duration-[var(--motion-fast)] hover:bg-muted md:flex"
-        )}
-      >
-        <Search className="h-4 w-4 shrink-0" />
-        <span className="flex-1 truncate">{t("shell.searchJump")}</span>
-        <kbd className="pointer-events-none hidden rounded border border-border bg-background px-1.5 py-0.5 text-caption text-muted-foreground sm:inline-block">
-          ⌘K
-        </kbd>
-      </button>
+      <div className="flex items-center gap-1">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={t("shell.openCommandPalette")}
+              onClick={onOpenCommandPalette}
+            >
+              <Search />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t("shell.openCommandPalette")}</TooltipContent>
+        </Tooltip>
 
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="md:hidden"
-        aria-label={t("shell.openCommandPalette")}
-        onClick={onOpenCommandPalette}
-      >
-        <Search className="h-4 w-4" />
-      </Button>
-
-      <div className="ml-auto flex items-center gap-2">
         <NotificationBell />
         <QuickAddMenu />
 

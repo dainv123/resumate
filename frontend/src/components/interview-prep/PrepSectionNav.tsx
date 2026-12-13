@@ -5,7 +5,7 @@ import {
   type PrepTab,
 } from "@/lib/interview-prep-utils";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { cn } from "@/lib/utils";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const LABEL_KEYS: Record<PrepTab, string> = {
   overview: "interviewPrep.sections.overview",
@@ -26,34 +26,26 @@ export default function PrepSectionNav({
   const { t } = useLanguage();
 
   return (
-    <nav
-      className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur"
-      aria-label={t("interviewPrep.sections.navLabel")}
+    <Tabs
+      value={tab}
+      onValueChange={(v) => onTabChange(v as PrepTab)}
+      className="w-full"
     >
-      <div className="flex gap-1 overflow-x-auto" role="tablist">
-        {PREP_TABS.map((id) => {
-          const active = tab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              id={`prep-tab-${id}`}
-              aria-selected={active}
-              aria-controls={`prep-panel-${id}`}
-              onClick={() => onTabChange(id)}
-              className={cn(
-                "shrink-0 px-3 py-2 text-body-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active
-                  ? "border-b-2 border-foreground text-foreground"
-                  : "border-b-2 border-transparent text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {t(LABEL_KEYS[id])}
-            </button>
-          );
-        })}
-      </div>
-    </nav>
+      <TabsList
+        aria-label={t("interviewPrep.sections.navLabel")}
+        className="h-auto w-full flex-wrap justify-start gap-1 sm:h-9 sm:w-auto sm:flex-nowrap"
+      >
+        {PREP_TABS.map((id) => (
+          <TabsTrigger
+            key={id}
+            value={id}
+            id={`prep-tab-${id}`}
+            className="px-3"
+          >
+            {t(LABEL_KEYS[id])}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }

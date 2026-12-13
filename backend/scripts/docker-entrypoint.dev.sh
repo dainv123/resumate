@@ -72,5 +72,10 @@ fi
 echo "Running migrations..."
 npm run migration:run
 
+if [ "${RUN_JOB_APPLICATIONS_BACKFILL}" = "1" ]; then
+  echo "Backfilling job applications..."
+  npm run backfill:job-applications
+fi
+
 echo "Starting Nest..."
 exec npm run start:dev

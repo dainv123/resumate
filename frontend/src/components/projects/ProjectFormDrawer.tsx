@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Plus, X } from "lucide-react";
+import { Plus, Save, X } from "lucide-react";
 import type { CV } from "@/lib/cv";
 import type {
   CreateProjectData,
@@ -269,16 +269,18 @@ export default function ProjectFormDrawer({
             </div>
           </div>
 
-          <DrawerFooter className="flex-row justify-end gap-2 sm:flex-row">
+          <DrawerFooter>
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={loading}
             >
+              <X />
               {t("projectsGrid.sheet.cancel")}
             </Button>
-            <Button type="submit" variant="primary" loading={loading}>
+            <Button type="submit" loading={loading}>
+              <Save />
               {t("projectsGrid.sheet.save")}
             </Button>
           </DrawerFooter>

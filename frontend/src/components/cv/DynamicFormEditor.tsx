@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Plus,
   Trash2,
@@ -29,6 +29,9 @@ import { Input, Textarea } from "@/components/ui/Input";
 import { Label } from "@/components/ui/label";
 import { TruncatedTooltip } from "@/components/ui/truncated-tooltip";
 import {
+  arrayItemDomId,
+  createEmptyArrayItem,
+  isPrimitiveArrayItem,
   labelForKey,
   sectionAnchorId,
 } from "@/components/cv-edit/cv-edit-derive";
@@ -38,6 +41,13 @@ interface DynamicFormEditorProps {
   onUpdate: (path: string, value: string | string[] | object) => void;
   isEditing?: boolean;
   className?: string;
+  /** Section key (e.g. `volunteer`) — expand + scroll when set. */
+  focusSectionId?: string | null;
+  /** Bump to re-run expand/scroll for the same section. */
+  focusNonce?: number;
+  /** Section key to collapse (nav toggle). */
+  collapseSectionId?: string | null;
+  onSectionToggle?: (sectionId: string, open: boolean) => void;
 }
 
 type PendingConfirm = {
@@ -46,29 +56,38 @@ type PendingConfirm = {
   onConfirm: () => void;
 } | null;
 
+const DEFAULT_OPEN = new Set([
+  "contact",
+  "name",
+  "email",
+  "phone",
+  "summary",
+  "experience",
+]);
+
 /** Flat accordion section — border divider only (no nested Card shells). */
 function SectionBlock({
   id,
   title,
   icon,
   badge,
-  defaultOpen = false,
+  open,
+  onOpenChange,
   children,
 }: {
   id: string;
   title: string;
   icon?: React.ReactNode;
   badge?: string | number;
-  defaultOpen?: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
-
   return (
     <section id={id} className="scroll-mt-24 border-b border-border last:border-b-0">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => onOpenChange(!open)}
         className="flex w-full items-center justify-between gap-3 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-expanded={open}
       >
@@ -79,16 +98,16 @@ function SectionBlock({
           <TruncatedTooltip
             as="h3"
             text={title}
-            className="text-body-sm font-semibold text-foreground"
+            className="text-sm font-semibold text-foreground"
           />
           {badge !== undefined ? (
             <Badge variant="secondary">{String(badge)}</Badge>
           ) : null}
         </div>
         {open ? (
-          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         ) : (
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
         )}
       </button>
       {open ? <div className="space-y-4 pb-5 pt-1">{children}</div> : null}
@@ -101,9 +120,67 @@ export default function DynamicFormEditor({
   onUpdate,
   isEditing = true,
   className = "",
+  focusSectionId = null,
+  focusNonce = 0,
+  collapseSectionId = null,
+  onSectionToggle,
 }: DynamicFormEditorProps) {
   const { t } = useLanguage();
   const [pending, setPending] = useState<PendingConfirm>(null);
+  const [openIds, setOpenIds] = useState<Set<string>>(
+    () => new Set(DEFAULT_OPEN)
+  );
+  const pendingFocusRef = useRef<{ path: string; index: number } | null>(null);
+
+  useEffect(() => {
+    const pendingFocus = pendingFocusRef.current;
+    if (!pendingFocus) return;
+    const el = document.getElementById(
+      arrayItemDomId(pendingFocus.path, pendingFocus.index)
+    );
+    if (!el) return;
+    pendingFocusRef.current = null;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.querySelector<HTMLElement>("input, textarea")?.focus();
+  }, [formData]);
+
+  const setSectionOpen = useCallback(
+    (sectionId: string, open: boolean) => {
+      setOpenIds((prev) => {
+        const next = new Set(prev);
+        if (open) next.add(sectionId);
+        else next.delete(sectionId);
+        return next;
+      });
+      onSectionToggle?.(sectionId, open);
+    },
+    [onSectionToggle]
+  );
+
+  useEffect(() => {
+    if (!focusSectionId) return;
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      next.add(focusSectionId);
+      return next;
+    });
+    const el = document.getElementById(sectionAnchorId(focusSectionId));
+    if (el) {
+      requestAnimationFrame(() => {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }, [focusSectionId, focusNonce]);
+
+  useEffect(() => {
+    if (!collapseSectionId) return;
+    setOpenIds((prev) => {
+      if (!prev.has(collapseSectionId)) return prev;
+      const next = new Set(prev);
+      next.delete(collapseSectionId);
+      return next;
+    });
+  }, [collapseSectionId]);
 
   const getSectionIcon = (key: string) => {
     const iconMap: Record<string, React.ReactNode> = {
@@ -134,64 +211,6 @@ export default function DynamicFormEditor({
     []
   );
 
-  const getDefaultValueForField = useCallback((fieldName: string): unknown => {
-    const lowerFieldName = fieldName.toLowerCase();
-
-    if (
-      lowerFieldName.includes("skill") ||
-      lowerFieldName.includes("language")
-    ) {
-      return {
-        technical: [],
-        soft: [],
-        languages: [],
-      };
-    }
-
-    if (
-      lowerFieldName.includes("education") ||
-      lowerFieldName.includes("experience") ||
-      lowerFieldName.includes("project") ||
-      lowerFieldName.includes("certification")
-    ) {
-      return [];
-    }
-
-    if (lowerFieldName.includes("contact") || lowerFieldName.includes("info")) {
-      return {
-        phone: "",
-        email: "",
-        address: "",
-        linkedin: "",
-        github: "",
-        website: "",
-      };
-    }
-
-    if (lowerFieldName.includes("social") || lowerFieldName.includes("link")) {
-      return {
-        website: "",
-        linkedin: "",
-        github: "",
-        twitter: "",
-        portfolio: "",
-      };
-    }
-
-    if (
-      lowerFieldName.includes("achievement") ||
-      lowerFieldName.includes("award")
-    ) {
-      return [];
-    }
-
-    if (lowerFieldName.includes("reference")) {
-      return [];
-    }
-
-    return "";
-  }, []);
-
   const getFieldType = useCallback((value: unknown): string => {
     if (typeof value === "boolean") return "checkbox";
     if (typeof value === "number") return "number";
@@ -206,28 +225,13 @@ export default function DynamicFormEditor({
     return "text";
   }, []);
 
-  const emptyItemFromTemplate = (template: Record<string, unknown>) =>
-    Object.keys(template).reduce(
-      (acc, key) => {
-        const value = template[key];
-        if (Array.isArray(value)) {
-          acc[key] = [];
-        } else if (typeof value === "object" && value !== null) {
-          acc[key] = {};
-        } else {
-          acc[key] = "";
-        }
-        return acc;
-      },
-      {} as Record<string, unknown>
-    );
-
   const renderField = useCallback(
     (key: string, value: unknown, path: string, label?: string) => {
       const fieldType = getFieldType(value);
       const fieldLabel = label || labelForKey(key, t);
 
       if (fieldType === "array") {
+        const list = Array.isArray(value) ? value : [];
         return (
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
@@ -238,76 +242,74 @@ export default function DynamicFormEditor({
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    const newArray = [...(Array.isArray(value) ? value : [])];
-                    let newItem: Record<string, unknown> = {};
-                    if (newArray.length > 0) {
-                      newItem = emptyItemFromTemplate(
-                        newArray[0] as Record<string, unknown>
-                      );
-                    }
-                    newArray.push(newItem);
+                    const newArray = [...list];
+                    const nextIndex = newArray.length;
+                    newArray.push(createEmptyArrayItem(list, key));
+                    pendingFocusRef.current = { path, index: nextIndex };
                     updateField(path, newArray);
                   }}
                 >
-                  <Plus className="h-4 w-4" aria-hidden />
+                  <Plus aria-hidden />
                   {t("cvEdit.editor.addItem", { label: fieldLabel })}
                 </Button>
               )}
             </div>
             <div className="space-y-2">
-              {((value as unknown[]) || []).map(
-                (item: unknown, index: number) => {
-                  if (item === undefined || item === null || item === "") {
-                    return null;
-                  }
-                  return (
-                    <div key={index} className="flex items-start gap-2">
-                      {typeof item === "string" ? (
-                        <Input
-                          type="text"
-                          value={item}
-                          onChange={(e) => {
-                            const newArray = [
-                              ...(Array.isArray(value) ? value : []),
-                            ];
-                            newArray[index] = e.target.value;
-                            updateField(path, newArray);
-                          }}
-                          className="flex-1"
-                          readOnly={!isEditing}
-                        />
-                      ) : (
-                        <div className="min-w-0 flex-1">
-                          {renderField(
-                            `${key}[${index}]`,
-                            item,
-                            `${path}[${index}]`,
-                            `${labelForKey(key, t)} ${index + 1}`
-                          )}
-                        </div>
-                      )}
-                      {isEditing && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="text-destructive"
-                          onClick={() => {
-                            const newArray = [
-                              ...(Array.isArray(value) ? value : []),
-                            ];
-                            newArray.splice(index, 1);
-                            updateField(path, newArray);
-                          }}
-                          aria-label={t("cvEdit.editor.remove")}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
-                  );
+              {list.map((item: unknown, index: number) => {
+                if (item === undefined || item === null) {
+                  return null;
                 }
-              )}
+                return (
+                  <div
+                    key={index}
+                    id={arrayItemDomId(path, index)}
+                    className="flex scroll-mt-24 items-start gap-2"
+                  >
+                    {isPrimitiveArrayItem(item) ? (
+                      <Input
+                        type="text"
+                        value={String(item)}
+                        onChange={(e) => {
+                          const newArray = [...list];
+                          newArray[index] = e.target.value;
+                          updateField(path, newArray);
+                        }}
+                        placeholder={t("cvEdit.editor.itemPlaceholder", {
+                          label: fieldLabel.toLowerCase(),
+                        })}
+                        className="flex-1"
+                        readOnly={!isEditing}
+                      />
+                    ) : (
+                      <div className="min-w-0 flex-1">
+                        {renderField(
+                          `${key}[${index}]`,
+                          item,
+                          `${path}[${index}]`,
+                          `${labelForKey(key, t)} ${index + 1}`
+                        )}
+                      </div>
+                    )}
+                    {isEditing && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon-sm"
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        onClick={() => {
+                          const newArray = [...list];
+                          newArray.splice(index, 1);
+                          updateField(path, newArray);
+                        }}
+                        aria-label={t("cvEdit.editor.removeItem")}
+                        title={t("cvEdit.editor.removeItem")}
+                      >
+                        <Trash2 />
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         );
@@ -316,47 +318,15 @@ export default function DynamicFormEditor({
       if (fieldType === "object") {
         return (
           <div className="space-y-3">
-            <p className="text-body-sm font-medium text-foreground">
-              {fieldLabel}
-            </p>
-            <div className="space-y-4 pl-3 border-l border-border">
+            <p className="text-sm font-medium text-foreground">{fieldLabel}</p>
+            <div className="space-y-4 border-l border-border pl-3">
               {Object.entries(value || {})
                 .filter(
                   ([, subValue]) => subValue !== undefined && subValue !== null
                 )
                 .map(([subKey, subValue]) => (
-                  <div key={subKey} className="group relative">
-                    <div className="flex items-start gap-2">
-                      <div className="min-w-0 flex-1">
-                        {renderField(subKey, subValue, `${path}.${subKey}`)}
-                      </div>
-                      {isEditing && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="mt-6 h-8 w-8 text-destructive opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                          onClick={() => {
-                            askConfirm(
-                              t("cvEdit.editor.removeFieldTitle", {
-                                name: subKey,
-                              }),
-                              t("cvEdit.editor.removeFieldBody"),
-                              () => {
-                                const newData = {
-                                  ...(value as Record<string, unknown>),
-                                };
-                                delete newData[subKey];
-                                updateField(path, newData);
-                              }
-                            );
-                          }}
-                          aria-label={t("cvEdit.editor.removeField")}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </div>
+                  <div key={subKey}>
+                    {renderField(subKey, subValue, `${path}.${subKey}`)}
                   </div>
                 ))}
             </div>
@@ -367,27 +337,7 @@ export default function DynamicFormEditor({
       if (fieldType === "textarea") {
         return (
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <Label>{fieldLabel}</Label>
-              {isEditing && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-destructive"
-                  onClick={() => {
-                    askConfirm(
-                      t("cvEdit.editor.removeFieldTitle", { name: fieldLabel }),
-                      t("cvEdit.editor.removeFieldBody"),
-                      () => updateField(path, "")
-                    );
-                  }}
-                  aria-label={t("cvEdit.editor.removeField")}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              )}
-            </div>
+            <Label>{fieldLabel}</Label>
             <Textarea
               value={String(value ?? "")}
               onChange={(e) => updateField(path, e.target.value)}
@@ -403,27 +353,7 @@ export default function DynamicFormEditor({
 
       return (
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <Label>{fieldLabel}</Label>
-            {isEditing && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-destructive"
-                onClick={() => {
-                  askConfirm(
-                    t("cvEdit.editor.removeFieldTitle", { name: fieldLabel }),
-                    t("cvEdit.editor.removeFieldBody"),
-                    () => updateField(path, "")
-                  );
-                }}
-                aria-label={t("cvEdit.editor.removeField")}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
+          <Label>{fieldLabel}</Label>
           <Input
             type={fieldType}
             value={String(value ?? "")}
@@ -436,51 +366,7 @@ export default function DynamicFormEditor({
         </div>
       );
     },
-    [getFieldType, updateField, isEditing, t, askConfirm]
-  );
-
-  const renderAddFieldRow = useCallback(
-    (placeholder: string, onAdd: (fieldName: string) => void) => (
-      <div className="mt-3 space-y-2">
-        <Label>{placeholder}</Label>
-        <div className="flex items-center gap-2">
-          <Input
-            type="text"
-            placeholder={t("cvEdit.editor.fieldNamePlaceholder")}
-            className="min-w-0 flex-1"
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                const fieldName = (e.target as HTMLInputElement).value.trim();
-                if (fieldName) {
-                  onAdd(fieldName);
-                  (e.target as HTMLInputElement).value = "";
-                }
-              }
-            }}
-          />
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-9 shrink-0"
-            onClick={(e) => {
-              const input = (
-                e.currentTarget as HTMLButtonElement
-              ).parentElement?.querySelector("input");
-              const fieldName = input?.value.trim();
-              if (fieldName) {
-                onAdd(fieldName);
-                if (input) input.value = "";
-              }
-            }}
-          >
-            <Plus className="h-4 w-4" aria-hidden />
-            {t("common.add")}
-          </Button>
-        </div>
-      </div>
-    ),
-    [t]
+    [getFieldType, updateField, isEditing, t]
   );
 
   const renderSection = useCallback(
@@ -493,186 +379,205 @@ export default function DynamicFormEditor({
         <div key={key}>
           {isArray ? (
             <div>
-              <div className="mb-4 flex flex-wrap items-center gap-2">
-                {isEditing && (
-                  <>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        const newArray = [...(value || [])];
-                        let newItem: Record<string, unknown> = {};
-                        if (newArray.length > 0) {
-                          newItem = emptyItemFromTemplate(
-                            newArray[0] as Record<string, unknown>
-                          );
-                        }
-                        newArray.push(newItem);
-                        updateField(path, newArray);
-                      }}
-                    >
-                      <Plus className="h-4 w-4" aria-hidden />
-                      {t("cvEdit.editor.addItem", { label: sectionTitle })}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      size="sm"
-                      onClick={() => {
-                        askConfirm(
-                          t("cvEdit.editor.removeAllTitle", {
-                            name: sectionTitle,
-                          }),
-                          t("cvEdit.editor.removeAllBody"),
-                          () => updateField(path, [])
-                        );
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden />
-                      {t("cvEdit.editor.removeAll")}
-                    </Button>
-                  </>
-                )}
-              </div>
-              <div className="divide-y divide-border">
-                {(value as unknown[])?.map((item: unknown, index: number) => {
-                  const itemObj = (item as Record<string, unknown>) || {};
-                  const hasFields = Object.keys(itemObj).length > 0;
+              {(() => {
+                const list = (value as unknown[]) || [];
+                const primitiveList = list.every(isPrimitiveArrayItem);
 
-                  return (
-                    <div key={index} className="space-y-4 py-4 first:pt-0 last:pb-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-body-sm font-medium text-foreground">
-                          {sectionTitle} {index + 1}
-                        </p>
-                        {isEditing && (
+                if (primitiveList) {
+                  return renderField(key, value, path, sectionTitle);
+                }
+
+                return (
+                  <>
+                    <div className="mb-4 flex flex-wrap items-center gap-2">
+                      {isEditing && (
+                        <>
                           <Button
                             type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="text-destructive"
+                            variant="outline"
+                            size="sm"
                             onClick={() => {
-                              const newArray = [
-                                ...(Array.isArray(value) ? value : []),
-                              ];
-                              newArray.splice(index, 1);
+                              const newArray = [...list];
+                              const nextIndex = newArray.length;
+                              newArray.push(
+                                createEmptyArrayItem(list, key)
+                              );
+                              pendingFocusRef.current = {
+                                path,
+                                index: nextIndex,
+                              };
+                              setSectionOpen(key, true);
                               updateField(path, newArray);
                             }}
-                            aria-label={t("cvEdit.editor.remove")}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Plus aria-hidden />
+                            {t("cvEdit.editor.addItem", {
+                              label: sectionTitle,
+                            })}
                           </Button>
-                        )}
-                      </div>
-                      {hasFields ? (
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                          {Object.entries(itemObj).map(
-                            ([fieldKey, fieldValue]) => (
-                              <div
-                                key={fieldKey}
-                                className={
-                                  getFieldType(fieldValue) === "textarea"
-                                    ? "md:col-span-2"
-                                    : ""
-                                }
-                              >
-                                {renderField(
-                                  fieldKey,
-                                  fieldValue,
-                                  `${path}[${index}].${fieldKey}`,
-                                  labelForKey(fieldKey, t)
+                          {list.length > 0 ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                              onClick={() => {
+                                askConfirm(
+                                  t("cvEdit.editor.removeAllTitle", {
+                                    name: sectionTitle,
+                                  }),
+                                  t("cvEdit.editor.removeAllBody"),
+                                  () => updateField(path, [])
+                                );
+                              }}
+                            >
+                              <Trash2 aria-hidden />
+                              {t("cvEdit.editor.removeAll")}
+                            </Button>
+                          ) : null}
+                        </>
+                      )}
+                    </div>
+                    <div className="divide-y divide-border">
+                      {list.map((item: unknown, index: number) => {
+                        if (isPrimitiveArrayItem(item)) {
+                          return (
+                            <div
+                              key={index}
+                              id={arrayItemDomId(path, index)}
+                              className="flex scroll-mt-24 items-start gap-2 py-4 first:pt-0 last:pb-0"
+                            >
+                              <Input
+                                type="text"
+                                value={item == null ? "" : String(item)}
+                                onChange={(e) => {
+                                  const newArray = [...list];
+                                  newArray[index] = e.target.value;
+                                  updateField(path, newArray);
+                                }}
+                                placeholder={t("cvEdit.editor.itemPlaceholder", {
+                                  label: sectionTitle.toLowerCase(),
+                                })}
+                                className="flex-1"
+                                readOnly={!isEditing}
+                              />
+                              {isEditing ? (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon-sm"
+                                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                  onClick={() => {
+                                    const newArray = [...list];
+                                    newArray.splice(index, 1);
+                                    updateField(path, newArray);
+                                  }}
+                                  aria-label={t("cvEdit.editor.removeItem")}
+                                  title={t("cvEdit.editor.removeItem")}
+                                >
+                                  <Trash2 />
+                                </Button>
+                              ) : null}
+                            </div>
+                          );
+                        }
+
+                        const itemObj =
+                          (item as Record<string, unknown>) || {};
+                        const hasFields = Object.keys(itemObj).length > 0;
+                        const entryLabel = `${sectionTitle} ${index + 1}`;
+
+                        return (
+                          <div
+                            key={index}
+                            id={arrayItemDomId(path, index)}
+                            className="scroll-mt-24 space-y-4 py-4 first:pt-0 last:pb-0"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-sm font-medium text-foreground">
+                                {entryLabel}
+                              </p>
+                              {isEditing ? (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                  onClick={() => {
+                                    askConfirm(
+                                      t("cvEdit.editor.removeEntryTitle", {
+                                        name: entryLabel,
+                                      }),
+                                      t("cvEdit.editor.removeEntryBody"),
+                                      () => {
+                                        const newArray = [...list];
+                                        newArray.splice(index, 1);
+                                        updateField(path, newArray);
+                                      }
+                                    );
+                                  }}
+                                >
+                                  <Trash2 />
+                                  {t("cvEdit.editor.removeEntry")}
+                                </Button>
+                              ) : null}
+                            </div>
+                            {hasFields ? (
+                              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                {Object.entries(itemObj).map(
+                                  ([fieldKey, fieldValue]) => (
+                                    <div
+                                      key={fieldKey}
+                                      className={
+                                        getFieldType(fieldValue) === "textarea"
+                                          ? "md:col-span-2"
+                                          : ""
+                                      }
+                                    >
+                                      {renderField(
+                                        fieldKey,
+                                        fieldValue,
+                                        `${path}[${index}].${fieldKey}`,
+                                        labelForKey(fieldKey, t)
+                                      )}
+                                    </div>
+                                  )
                                 )}
                               </div>
-                            )
-                          )}
-                        </div>
-                      ) : (
-                        <p className="text-body-sm text-muted-foreground">
-                          {t("cvEdit.editor.noFields")}
-                          {(value as unknown[])?.length > 0 ? (
-                            <>
-                              {" "}
-                              {t("cvEdit.editor.structureHint")}
-                            </>
-                          ) : null}
-                        </p>
-                      )}
-
-                      {isEditing
-                        ? renderAddFieldRow(
-                            t("cvEdit.editor.addFieldFor", {
-                              name: `${sectionTitle} ${index + 1}`,
-                            }),
-                            (fieldName) => {
-                              const newData = { ...itemObj };
-                              newData[fieldName] =
-                                getDefaultValueForField(fieldName);
-                              updateField(`${path}[${index}]`, newData);
-                            }
-                          )
-                        : null}
+                            ) : (
+                              <p className="text-sm text-muted-foreground">
+                                {t("cvEdit.editor.noFields")}{" "}
+                                {t("cvEdit.editor.structureHint")}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-                  );
-                })}
-              </div>
+                  </>
+                );
+              })()}
             </div>
           ) : isObject ? (
-            <div>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {Object.entries((value as Record<string, unknown>) || {}).map(
-                  ([fieldKey, fieldValue]) => (
-                    <div
-                      key={fieldKey}
-                      className={`${
-                        getFieldType(fieldValue) === "textarea"
-                          ? "md:col-span-2"
-                          : ""
-                      } group relative`}
-                    >
-                      <div className="flex items-start gap-2">
-                        <div className="min-w-0 flex-1">
-                          {renderField(
-                            fieldKey,
-                            fieldValue,
-                            `${path}.${fieldKey}`
-                          )}
-                        </div>
-                        {isEditing && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                            onClick={() => {
-                              const newData = {
-                                ...(value as Record<string, unknown>),
-                              };
-                              delete newData[fieldKey];
-                              updateField(path, newData);
-                            }}
-                            aria-label={t("cvEdit.editor.removeField")}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  )
-                )}
-              </div>
-              {isEditing
-                ? renderAddFieldRow(
-                    t("cvEdit.editor.addFieldFor", { name: sectionTitle }),
-                    (fieldName) => {
-                      const newData = {
-                        ...(value as Record<string, unknown>),
-                      };
-                      newData[fieldName] = getDefaultValueForField(fieldName);
-                      updateField(path, newData);
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {Object.entries((value as Record<string, unknown>) || {}).map(
+                ([fieldKey, fieldValue]) => (
+                  <div
+                    key={fieldKey}
+                    className={
+                      getFieldType(fieldValue) === "textarea"
+                        ? "md:col-span-2"
+                        : undefined
                     }
-                  )
-                : null}
+                  >
+                    {renderField(
+                      fieldKey,
+                      fieldValue,
+                      `${path}.${fieldKey}`
+                    )}
+                  </div>
+                )
+              )}
             </div>
           ) : (
             <div>{renderField(key, value, path, sectionTitle)}</div>
@@ -683,12 +588,11 @@ export default function DynamicFormEditor({
     [
       getFieldType,
       updateField,
-      getDefaultValueForField,
       renderField,
-      renderAddFieldRow,
       isEditing,
       t,
       askConfirm,
+      setSectionOpen,
     ]
   );
 
@@ -716,50 +620,21 @@ export default function DynamicFormEditor({
           title={t("cvEdit.sections.contact")}
           icon={<User className="h-4 w-4 text-muted-foreground" />}
           badge={Object.keys(contactFields).length}
-          defaultOpen
+          open={openIds.has("contact")}
+          onOpenChange={(open) => setSectionOpen("contact", open)}
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {Object.entries(contactFields).map(([fieldKey, fieldValue]) => (
-              <div key={fieldKey} className="group relative">
-                <div className="flex items-start gap-2">
-                  <div className="min-w-0 flex-1">
-                    {renderField(
-                      fieldKey,
-                      fieldValue,
-                      `contact.${fieldKey}`,
-                      labelForKey(fieldKey, t)
-                    )}
-                  </div>
-                  {isEditing && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-destructive opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                      onClick={() => {
-                        const newData = { ...contactFields };
-                        delete newData[fieldKey as keyof typeof contactFields];
-                        updateField("contact", newData);
-                      }}
-                      aria-label={t("cvEdit.editor.removeField")}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
+              <div key={fieldKey}>
+                {renderField(
+                  fieldKey,
+                  fieldValue,
+                  `contact.${fieldKey}`,
+                  labelForKey(fieldKey, t)
+                )}
               </div>
             ))}
           </div>
-          {isEditing
-            ? renderAddFieldRow(
-                t("cvEdit.editor.addContactField"),
-                (fieldName) => {
-                  const newData = { ...contactFields };
-                  newData[fieldName as keyof typeof contactFields] = "";
-                  updateField("contact", newData);
-                }
-              )
-            : null}
         </SectionBlock>
       ) : null}
 
@@ -774,13 +649,8 @@ export default function DynamicFormEditor({
             title={sectionTitle}
             icon={getSectionIcon(key)}
             badge={itemCount}
-            defaultOpen={
-              key === "name" ||
-              key === "email" ||
-              key === "phone" ||
-              key === "summary" ||
-              key === "experience"
-            }
+            open={openIds.has(key)}
+            onOpenChange={(open) => setSectionOpen(key, open)}
           >
             {renderSection(key, value, key)}
           </SectionBlock>

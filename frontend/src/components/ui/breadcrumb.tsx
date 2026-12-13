@@ -22,7 +22,7 @@ function BreadcrumbList({
   return (
     <ol
       className={cn(
-        "flex flex-wrap items-center gap-1.5 break-words text-body-sm text-muted-foreground",
+        "flex flex-wrap items-center gap-1.5 break-words text-sm text-muted-foreground",
         className
       )}
       {...props}
@@ -45,10 +45,7 @@ function BreadcrumbLink({
 }: React.ComponentPropsWithoutRef<"a">) {
   return (
     <a
-      className={cn(
-        "transition-colors duration-[var(--motion-fast)] hover:text-foreground",
-        className
-      )}
+      className={cn("transition-colors hover:text-foreground", className)}
       {...props}
     />
   );

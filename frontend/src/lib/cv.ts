@@ -257,6 +257,7 @@ export const cvApi = {
       jobTitle?: string;
       company?: string;
       language?: string;
+      forceNew?: boolean;
     }
   ): Promise<CV> => {
     const response = await api.post(`/cv/${id}/tailor`, opts);

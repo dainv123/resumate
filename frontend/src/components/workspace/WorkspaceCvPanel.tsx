@@ -3,7 +3,9 @@
 import type { CV } from "@/lib/cv";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/Input";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TruncatedTooltip } from "@/components/ui/truncated-tooltip";
 import { cn } from "@/lib/utils";
@@ -41,15 +43,19 @@ export default function WorkspaceCvPanel({
           aria-label={t("workspace.cvPanel.search")}
           className="sm:max-w-xs"
         />
-        <label className="inline-flex items-center gap-2 text-body-sm text-foreground">
-          <input
-            type="checkbox"
+        <div className="inline-flex shrink-0 items-center gap-2">
+          <Checkbox
+            id="workspace-cv-tailored-only"
             checked={tailoredOnly}
-            onChange={(e) => onTailoredOnlyChange(e.target.checked)}
-            className="h-4 w-4 rounded border-input"
+            onCheckedChange={(v) => onTailoredOnlyChange(v === true)}
           />
-          {t("workspace.cvPanel.tailoredOnly")}
-        </label>
+          <Label
+            htmlFor="workspace-cv-tailored-only"
+            className="whitespace-nowrap text-body-sm font-normal text-foreground"
+          >
+            {t("workspace.cvPanel.tailoredOnly")}
+          </Label>
+        </div>
       </div>
 
       {loading ? (

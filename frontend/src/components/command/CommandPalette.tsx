@@ -108,11 +108,14 @@ export default function CommandPalette({
     isLoading: cvsLoading,
     isError: cvsError,
     refetch: refetchCvs,
-  } = useCvsPaginated({
-    limit: 50,
-    sortBy: "updatedAt",
-    sortOrder: "DESC",
-  });
+  } = useCvsPaginated(
+    {
+      limit: 50,
+      sortBy: "updatedAt",
+      sortOrder: "DESC",
+    },
+    { enabled: open }
+  );
 
   const {
     data: projects = [],

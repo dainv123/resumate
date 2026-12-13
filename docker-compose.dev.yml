@@ -78,7 +78,9 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
       GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5005}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+      RUN_JOB_APPLICATIONS_BACKFILL: ${RUN_JOB_APPLICATIONS_BACKFILL:-0}
       BACKEND_URL: ${BACKEND_URL:-http://localhost:5001}
       EMAIL_USER: ${EMAIL_USER}
       EMAIL_PASSWORD: ${EMAIL_PASSWORD}
@@ -99,13 +101,13 @@ services:
     container_name: resumate-frontend-dev
     restart: unless-stopped
     ports:
-      - "${FRONTEND_PORT:-5000}:5000"
+      - "${FRONTEND_PORT:-5005}:5000"
     environment:
       NODE_ENV: development
       PORT: "5000"
-      # Do not inherit host .env (often points at resumate.click)
+      # Host 5005 — macOS AirPlay occupies 5000
       NEXT_PUBLIC_API_URL: http://localhost:5001
-      NEXT_PUBLIC_APP_URL: http://localhost:5000
+      NEXT_PUBLIC_APP_URL: http://localhost:5005
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
       NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-Resumate}
       NEXT_PUBLIC_APP_VERSION: ${NEXT_PUBLIC_APP_VERSION:-1.0.0}

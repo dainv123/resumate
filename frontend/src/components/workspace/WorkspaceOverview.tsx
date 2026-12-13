@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import type { JobDescription } from "@/lib/cv";
 import { useLanguage } from "@/contexts/LanguageContext";
 import JdSourcePicker from "@/components/jobs/JdSourcePicker";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 
 type WorkspaceOverviewProps = {
   jobDescriptions: JobDescription[];
@@ -18,21 +16,9 @@ type WorkspaceOverviewProps = {
   }) => void;
   creatingJd?: boolean;
   jobDescription: string;
-  canRun: boolean;
-  running?: boolean;
-  onAnalyze: (opts?: {
-    forceNew?: boolean;
-    jobTitle?: string;
-    company?: string;
-  }) => void;
-  onTailor: () => void;
-  onCoverLetter: (opts?: {
-    forceNew?: boolean;
-    jobTitle?: string;
-    company?: string;
-  }) => void;
   autoSelected?: boolean;
   selectedCvLabel?: string | null;
+  onChangeCv?: () => void;
 };
 
 export default function WorkspaceOverview({
@@ -42,137 +28,81 @@ export default function WorkspaceOverview({
   onCreateJd,
   creatingJd,
   jobDescription,
-  canRun,
-  running,
-  onAnalyze,
-  onTailor,
-  onCoverLetter,
   autoSelected,
   selectedCvLabel,
+  onChangeCv,
 }: WorkspaceOverviewProps) {
   const { t } = useLanguage();
-  const [forceFieldsOpen, setForceFieldsOpen] = useState(false);
-  const [forceTitle, setForceTitle] = useState("");
-  const [forceCompany, setForceCompany] = useState("");
 
   return (
     <div
-      className="space-y-4"
+      className="space-y-8"
       role="tabpanel"
       aria-labelledby="workspace-tab-overview"
     >
-      {selectedCvLabel ? (
-        <p className="text-body-sm text-muted-foreground">
-          {selectedCvLabel}
-          {autoSelected ? (
-            <span className="ml-2 rounded-sm border border-border px-1.5 py-0.5 text-caption text-foreground">
-              {t("workspace.autoSelected")}
-            </span>
-          ) : null}
-        </p>
-      ) : null}
-
-      <JdSourcePicker
-        jobDescriptions={jobDescriptions}
-        selectedJdId={selectedJdId}
-        jobDescription={jobDescription}
-        onSelectExistingJd={onSelectExistingJd}
-        onCreateJd={onCreateJd}
-        creatingJd={creatingJd}
-      />
-
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => onAnalyze()}
-          disabled={!canRun || running}
+      <section className="space-y-3" aria-labelledby="workspace-section-cv">
+        <h2
+          id="workspace-section-cv"
+          className="border-b border-border pb-2 text-base font-semibold tracking-tight text-foreground"
         >
-          {t("workspace.overview.analyze")}
-        </Button>
-        <Button
-          type="button"
-          variant="primary"
-          onClick={onTailor}
-          disabled={!canRun || running}
-        >
-          {t("workspace.overview.tailor")}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => onCoverLetter()}
-          disabled={!canRun || running}
-        >
-          {t("workspace.overview.coverLetter")}
-        </Button>
-      </div>
-
-      <div className="space-y-2 rounded-md border border-border p-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-body-sm text-foreground">
-            {t("workspace.overview.generateNewHeading")}
-          </p>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setForceFieldsOpen((v) => !v)}
-          >
-            {forceFieldsOpen
-              ? t("workspace.overview.hideFields")
-              : t("workspace.overview.showFields")}
-          </Button>
-        </div>
-        {forceFieldsOpen ? (
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Input
-              label={t("workspace.overview.newTitle")}
-              value={forceTitle}
-              onChange={(e) => setForceTitle(e.target.value)}
-              placeholder={t("workspace.overview.newTitlePlaceholder")}
-            />
-            <Input
-              label={t("workspace.overview.newCompany")}
-              value={forceCompany}
-              onChange={(e) => setForceCompany(e.target.value)}
-              placeholder={t("workspace.overview.newCompanyPlaceholder")}
-            />
+          {t("workspace.overview.sectionCv")}
+        </h2>
+        {selectedCvLabel ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-body-sm text-muted-foreground">
+              {selectedCvLabel}
+              {autoSelected ? (
+                <span className="ml-2 rounded-sm border border-border px-1.5 py-0.5 text-caption text-foreground">
+                  {t("workspace.autoSelected")}
+                </span>
+              ) : null}
+            </p>
+            {onChangeCv ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onChangeCv}
+              >
+                {t("workspace.overview.changeCv")}
+              </Button>
+            ) : null}
           </div>
-        ) : null}
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="table"
-            size="sm"
-            disabled={!canRun || running}
-            onClick={() =>
-              onAnalyze({
-                forceNew: true,
-                jobTitle: forceTitle.trim() || undefined,
-                company: forceCompany.trim() || undefined,
-              })
-            }
-          >
-            {t("workspace.overview.generateNewAnalyze")}
-          </Button>
-          <Button
-            type="button"
-            variant="table"
-            size="sm"
-            disabled={!canRun || running}
-            onClick={() =>
-              onCoverLetter({
-                forceNew: true,
-                jobTitle: forceTitle.trim() || undefined,
-                company: forceCompany.trim() || undefined,
-              })
-            }
-          >
-            {t("workspace.overview.generateNewCover")}
-          </Button>
-        </div>
-      </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-body-sm text-muted-foreground">
+              {t("workspace.overview.noCv")}
+            </p>
+            {onChangeCv ? (
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={onChangeCv}
+              >
+                {t("workspace.overview.pickCv")}
+              </Button>
+            ) : null}
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-3" aria-labelledby="workspace-section-jd">
+        <h2
+          id="workspace-section-jd"
+          className="border-b border-border pb-2 text-base font-semibold tracking-tight text-foreground"
+        >
+          {t("workspace.overview.sectionJd")}
+        </h2>
+        <JdSourcePicker
+          jobDescriptions={jobDescriptions}
+          selectedJdId={selectedJdId}
+          jobDescription={jobDescription}
+          onSelectExistingJd={onSelectExistingJd}
+          onCreateJd={onCreateJd}
+          creatingJd={creatingJd}
+        />
+      </section>
     </div>
   );
 }

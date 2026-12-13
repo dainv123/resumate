@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ExternalLink, X } from "lucide-react";
 import type { CompatibilityAnalysis } from "@/lib/cv";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
@@ -62,6 +63,7 @@ export default function AnalysisDrawer({
             variant="outline"
             onClick={() => onOpenChange(false)}
           >
+            <X />
             {t("analysis.close")}
           </Button>
           {showPrimary && primaryAction ? (
@@ -101,6 +103,7 @@ function PrimaryButton({
             onDone();
           }}
         >
+          <ExternalLink />
           {action.label}
         </Link>
       </Button>

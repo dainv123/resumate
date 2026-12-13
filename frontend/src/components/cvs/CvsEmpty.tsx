@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText } from "lucide-react";
+import { FileText, Upload } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 
@@ -21,6 +21,7 @@ export default function CvsEmpty({ onUpload }: CvsEmptyProps) {
         </p>
       </div>
       <Button type="button" variant="primary" onClick={onUpload}>
+        <Upload aria-hidden />
         {t("cvs.empty.cta")}
       </Button>
     </div>

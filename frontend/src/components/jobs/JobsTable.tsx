@@ -2,14 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ExternalLink,
-  FileText,
-  Gauge,
-  MoreHorizontal,
-  Wand2,
-  type LucideIcon,
-} from "lucide-react";
+import { ExternalLink, MoreHorizontal } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/Button";
@@ -23,17 +16,11 @@ import {
 import { TruncatedTooltip } from "@/components/ui/truncated-tooltip";
 import {
   buildJobTailorLink,
+  jobsActionBadgeIcon,
   jobsActionBadgeVariant,
-  type JobsAction,
   type JobsRow,
 } from "./jobs-derive";
 import type { JobsDetailPayload } from "./JobsDetailDrawer";
-
-const ACTION_ICONS: Record<JobsAction, LucideIcon> = {
-  analyze: Gauge,
-  "cover-letter": FileText,
-  tailor: Wand2,
-};
 
 type JobsTableProps = {
   rows: JobsRow[];
@@ -143,7 +130,7 @@ export default function JobsTable({
                 <td className="px-2 py-3 align-middle">
                   <Badge
                     variant={jobsActionBadgeVariant(row.action)}
-                    icon={ACTION_ICONS[row.action]}
+                    icon={jobsActionBadgeIcon(row.action)}
                   >
                     {t(`jobs.action.${row.action}`)}
                   </Badge>
@@ -182,9 +169,9 @@ export default function JobsTable({
                 </td>
                 <td className="px-2 py-3 align-middle">
                   <div className="flex items-center justify-end gap-1.5">
-                    <Button asChild variant="table">
+                    <Button asChild variant="outline" size="sm">
                       <Link href={tailorHref}>
-                        <ExternalLink aria-hidden />
+                        <ExternalLink />
                         {t("jobs.row.openTailor")}
                       </Link>
                     </Button>
@@ -192,7 +179,7 @@ export default function JobsTable({
                       <DropdownMenuTrigger asChild>
                         <Button
                           type="button"
-                          variant="table"
+                          variant="outline"
                           size="icon-sm"
                           aria-label={t("jobs.row.more")}
                         >

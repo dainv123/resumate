@@ -11,15 +11,19 @@ import { usePathname } from "next/navigation";
 import { ChevronsLeft, ChevronsRight, FileText } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/Button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { PRIMARY_NAV, SECONDARY_NAV } from "./nav-config";
+import {
+  PRIMARY_NAV,
+  SECONDARY_NAV,
+  type AppNavItem,
+} from "./nav-config";
 
 type SidebarProps = {
   collapsed: boolean;
@@ -31,7 +35,6 @@ type SidebarProps = {
 
 function isActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === "/dashboard";
-  // Job Tailor workspace belongs under Jobs in the nav.
   if (href === "/dashboard/jobs") {
     return (
       pathname === "/dashboard/jobs" ||
@@ -55,24 +58,58 @@ export default function Sidebar({
     ? t("shell.expandSidebar")
     : t("shell.collapseSidebar");
 
+  const renderNav = (items: AppNavItem[]) =>
+    items.map((item) => {
+      const active = isActive(pathname, item.href);
+      const Icon = item.icon;
+      const label = t(item.labelKey);
+      const link = (
+        <Button
+          key={item.id}
+          asChild
+          variant={active ? "secondary" : "ghost"}
+          className={cn(
+            "w-full justify-start",
+            collapsed && "justify-center px-0"
+          )}
+        >
+          <Link
+            href={item.href}
+            onClick={onNavigate}
+            aria-label={label}
+          >
+            <Icon />
+            {!collapsed ? <span>{label}</span> : null}
+          </Link>
+        </Button>
+      );
+      if (!collapsed) return link;
+      return (
+        <Tooltip key={item.id}>
+          <TooltipTrigger asChild>{link}</TooltipTrigger>
+          <TooltipContent side="right">{label}</TooltipContent>
+        </Tooltip>
+      );
+    });
+
   return (
     <aside
       className={cn(
-        "flex h-full flex-col border-r border-border bg-card text-card-foreground transition-[width] duration-[var(--motion-base)] ease-out",
+        "flex h-full flex-col border-r bg-background",
         collapsed ? "w-16" : "w-60",
         className
       )}
     >
       <div
         className={cn(
-          "flex h-14 items-center border-b border-border px-3",
+          "flex h-14 items-center border-b px-3",
           collapsed ? "justify-center" : "gap-2"
         )}
       >
-        <FileText className="h-5 w-5 shrink-0 text-foreground" />
-        {!collapsed && (
-          <span className="text-h2 font-semibold text-foreground">Resumate</span>
-        )}
+        <FileText className="size-5 shrink-0" />
+        {!collapsed ? (
+          <span className="text-sm font-semibold">Resumate</span>
+        ) : null}
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 p-2">
@@ -84,72 +121,14 @@ export default function Sidebar({
           </div>
         ) : (
           <>
-            {PRIMARY_NAV.map((item) => {
-              const active = isActive(pathname, item.href);
-              const Icon = item.icon;
-              const label = t(item.labelKey);
-              const link = (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  onClick={onNavigate}
-                  className={cn(
-                    "flex items-center gap-3 rounded-sm px-3 py-2 text-body transition-colors duration-[var(--motion-fast)]",
-                    collapsed && "justify-center px-0",
-                    active
-                      ? "border-l-2 border-primary bg-primary/10 text-foreground"
-                      : "border-l-2 border-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
-                  )}
-                >
-                  <Icon className="h-5 w-5 shrink-0" />
-                  {!collapsed && <span>{label}</span>}
-                </Link>
-              );
-              if (!collapsed) return link;
-              return (
-                <Tooltip key={item.id}>
-                  <TooltipTrigger asChild>{link}</TooltipTrigger>
-                  <TooltipContent side="right">{label}</TooltipContent>
-                </Tooltip>
-              );
-            })}
-
+            {renderNav(PRIMARY_NAV)}
             <Separator className="my-2" />
-
-            {SECONDARY_NAV.map((item) => {
-              const active = isActive(pathname, item.href);
-              const Icon = item.icon;
-              const label = t(item.labelKey);
-              const link = (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  onClick={onNavigate}
-                  className={cn(
-                    "flex items-center gap-3 rounded-sm px-3 py-2 text-body transition-colors duration-[var(--motion-fast)]",
-                    collapsed && "justify-center px-0",
-                    active
-                      ? "border-l-2 border-primary bg-primary/10 text-foreground"
-                      : "border-l-2 border-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
-                  )}
-                >
-                  <Icon className="h-5 w-5 shrink-0" />
-                  {!collapsed && <span>{label}</span>}
-                </Link>
-              );
-              if (!collapsed) return link;
-              return (
-                <Tooltip key={item.id}>
-                  <TooltipTrigger asChild>{link}</TooltipTrigger>
-                  <TooltipContent side="right">{label}</TooltipContent>
-                </Tooltip>
-              );
-            })}
+            {renderNav(SECONDARY_NAV)}
           </>
         )}
       </nav>
 
-      <div className="hidden border-t border-border p-2 lg:block">
+      <div className="hidden border-t p-2 lg:block">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -160,11 +139,7 @@ export default function Sidebar({
               onClick={onToggleCollapsed}
               aria-label={collapseLabel}
             >
-              {collapsed ? (
-                <ChevronsRight className="h-4 w-4" />
-              ) : (
-                <ChevronsLeft className="h-4 w-4" />
-              )}
+              {collapsed ? <ChevronsRight /> : <ChevronsLeft />}
             </Button>
           </TooltipTrigger>
           <TooltipContent side="right">{collapseLabel}</TooltipContent>

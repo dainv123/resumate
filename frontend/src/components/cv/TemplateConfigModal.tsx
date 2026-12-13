@@ -26,7 +26,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { Palette, Layout, Eye, Download } from "lucide-react";
+import { Palette, Layout, Eye, Download, X } from "lucide-react";
 import { TemplateConfig } from "@/types/cv.types";
 import { useToast } from "@/contexts/ToastContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -521,8 +521,9 @@ const TemplateConfigModal: React.FC<TemplateConfigModalProps> = ({
           </TabsContent>
         </Tabs>
         </div>
-        <DrawerFooter className="flex-row justify-end gap-2">
+        <DrawerFooter>
           <Button type="button" variant="outline" onClick={onClose}>
+            <X />
             {t("templateConfig.buttons.cancel")}
           </Button>
           <Button
@@ -531,7 +532,7 @@ const TemplateConfigModal: React.FC<TemplateConfigModalProps> = ({
             loading={isExporting}
             disabled={isExporting}
           >
-            <Download className="h-4 w-4" aria-hidden />
+            <Download />
             {isExporting
               ? t("templateConfig.buttons.exporting")
               : t("templateConfig.buttons.exportPDF")}

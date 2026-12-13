@@ -214,6 +214,44 @@ When adding new deployment scripts:
 
 ---
 
+## v2 production: migrations, backfill, WebSocket
+
+Backend image `ENTRYPOINT` runs TypeORM migrations, then Nest. Set `SKIP_MIGRATIONS=true` only if you migrate out of band.
+
+After first deploy that adds `job_applications`:
+
+```bash
+RUN_JOB_APPLICATIONS_BACKFILL=1 docker compose -f docker-compose.prod.yml up -d backend
+# or locally (Docker backend):
+docker exec resumate-backend-dev npm run backfill:job-applications
+```
+
+Unset `RUN_JOB_APPLICATIONS_BACKFILL` after one successful run (idempotent, but skip the extra boot).
+
+Reverse proxy in front of Nest **must** upgrade Socket.IO (`/socket.io/` and namespace `/notifications`):
+
+```nginx
+location /socket.io/ {
+  proxy_pass http://backend:5001;
+  proxy_http_version 1.1;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection "upgrade";
+  proxy_set_header Host $host;
+  proxy_set_header Authorization $http_authorization;
+}
+
+location / {
+  proxy_pass http://backend:5001;
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header Authorization $http_authorization;
+}
+```
+
+Set public `FRONTEND_URL` and `CORS_ORIGINS` (comma-separated extra origins). Google Console callback = `GOOGLE_CALLBACK_URL` (typically `https://api.example.com/auth/google/callback`).
+
+---
+
 ## 🔐 Security Notes
 
 - Never commit tokens/secrets in scripts
@@ -224,7 +262,7 @@ When adding new deployment scripts:
 
 ## 📚 Related Documentation
 
-- [Custom Domain Guide](../requiments/CUSTOM_DOMAIN_GUIDE.md)
+- [Custom Domain Guide](../spec/CUSTOM_DOMAIN_GUIDE.md)
 - Main [README](../README.md)
 - [API Documentation](../docs/api.md)
 

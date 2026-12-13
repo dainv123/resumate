@@ -1,5 +1,6 @@
 "use client";
 
+import { Copy, X } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
@@ -47,16 +48,21 @@ export default function WorkspaceCoverLetterDrawer({
           </pre>
         </div>
 
-        <DrawerFooter className="sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+        <DrawerFooter>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            <X />
             {t("workspace.drawers.close")}
           </Button>
           <Button
             type="button"
-            variant="primary"
             onClick={() => void handleCopy()}
             disabled={!coverLetter.trim()}
           >
+            <Copy />
             {t("workspace.drawers.copy")}
           </Button>
         </DrawerFooter>

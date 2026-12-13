@@ -53,108 +53,105 @@ export default function CvViewToolbar({
   const { t } = useLanguage();
 
   return (
-    <div className="space-y-3 border-b border-border pb-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="!text-foreground text-h1 font-semibold">
-              {t("cvView.title")}
-            </h1>
-            {loading ? (
-              <Skeleton className="h-5 w-16 rounded-full" />
-            ) : typeBadge ? (
-              <Badge
-                variant={typeBadge === "tailored" ? "success" : "neutral"}
-                icon={typeBadge === "tailored" ? Wand2 : FileText}
-              >
-                {typeBadge === "tailored"
-                  ? t("cvView.badge.tailored")
-                  : t("cvView.badge.original")}
-              </Badge>
-            ) : null}
-          </div>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            {t("cvView.title")}
+          </h1>
           {loading ? (
-            <Skeleton className="h-4 w-56" />
-          ) : filename ? (
-            <TruncatedTooltip
-              as="p"
-              text={filename}
-              className="text-body-sm text-muted-foreground"
-            />
+            <Skeleton className="h-5 w-16 rounded-full" />
+          ) : typeBadge ? (
+            <Badge
+              variant={typeBadge === "tailored" ? "success" : "neutral"}
+              icon={typeBadge === "tailored" ? Wand2 : FileText}
+            >
+              {typeBadge === "tailored"
+                ? t("cvView.badge.tailored")
+                : t("cvView.badge.original")}
+            </Badge>
           ) : null}
         </div>
+        {loading ? (
+          <Skeleton className="h-4 w-56" />
+        ) : filename ? (
+          <TruncatedTooltip
+            as="p"
+            text={filename}
+            className="text-sm text-muted-foreground"
+          />
+        ) : null}
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="primary" size="sm">
-            <Link href={`/dashboard/cv/${cvId}/edit`} className="no-underline">
-              <Pencil className="h-4 w-4" aria-hidden />
-              {t("cvView.edit")}
-            </Link>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onTailor}
-            disabled={loading}
-          >
-            <Share2 className="h-4 w-4" aria-hidden />
-            {t("cvView.tailor")}
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={loading || !canExport || exporting}
-              >
-                <Download className="h-4 w-4" aria-hidden />
-                {t("cvView.export")}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => onCustomPdf()}>
-                {t("cvView.exportCustomPdf")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => onExport("pdf")}>
-                {t("cvView.exportPdf")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => onExport("word")}>
-                {t("cvView.exportWord")}
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => onExport("ats")}>
-                {t("cvView.exportAts")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="h-8 w-8"
-                disabled={loading}
-                aria-label={t("cvView.more")}
-              >
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={onRename}>
-                {t("cvView.rename")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onSelect={onDelete}
-                className="text-destructive focus:text-destructive"
-              >
-                {t("cvView.delete.confirm")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button asChild size="sm">
+          <Link href={`/dashboard/cv/${cvId}/edit`}>
+            <Pencil />
+            {t("cvView.edit")}
+          </Link>
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={onTailor}
+          disabled={loading}
+        >
+          <Share2 />
+          {t("cvView.tailor")}
+        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={loading || !canExport || exporting}
+            >
+              <Download />
+              {t("cvView.export")}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => onCustomPdf()}>
+              {t("cvView.exportCustomPdf")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onExport("pdf")}>
+              {t("cvView.exportPdf")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onExport("word")}>
+              {t("cvView.exportWord")}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onExport("ats")}>
+              {t("cvView.exportAts")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              disabled={loading}
+              aria-label={t("cvView.more")}
+            >
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={onRename}>
+              {t("cvView.rename")}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={onDelete}
+              className="text-destructive focus:text-destructive"
+            >
+              {t("cvView.delete.confirm")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );

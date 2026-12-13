@@ -1,6 +1,11 @@
 "use client";
 
 import { useLanguage } from "@/contexts/LanguageContext";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+} from "@/components/ui/card";
 import type { ApplicationsAnalyticsSummary } from "@/lib/analytics";
 
 type AnalyticsInsightProps = {
@@ -16,15 +21,17 @@ export default function AnalyticsInsight({
   if (avg == null) return null;
 
   return (
-    <section className="rounded-md border border-border bg-card p-4 text-card-foreground">
-      <p className="text-body text-foreground">
-        {t("analyticsDash.responseTime.avg", { n: avg })}
-      </p>
-      {responseTime.insightKey ? (
-        <p className="mt-1 text-body-sm text-muted-foreground">
-          {t("analyticsDash.responseTime.sampleHint")}
+    <Card>
+      <CardContent className="space-y-1 p-4">
+        <p className="text-sm font-medium">
+          {t("analyticsDash.responseTime.avg", { n: avg })}
         </p>
-      ) : null}
-    </section>
+        {responseTime.insightKey ? (
+          <CardDescription>
+            {t("analyticsDash.responseTime.sampleHint")}
+          </CardDescription>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }

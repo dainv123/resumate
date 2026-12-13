@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 
@@ -17,20 +18,17 @@ export default function PrepListToolbar({
   const { t } = useLanguage();
 
   return (
-    <div className="sticky top-0 z-20 flex flex-col gap-3 border-b border-border bg-background/95 pb-3 pt-1 backdrop-blur sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
-        <h1 className="text-h1 text-foreground">{t("interviewPrep.title")}</h1>
-        <p className="text-body-sm text-muted-foreground">
+        <h1 className="text-2xl font-bold tracking-tight">
+          {t("interviewPrep.title")}
+        </h1>
+        <p className="text-sm text-muted-foreground">
           {t("interviewPrep.list.count", { count })}
         </p>
       </div>
-      <Button
-        type="button"
-        variant="primary"
-        size="sm"
-        onClick={onAdd}
-        disabled={disabled}
-      >
+      <Button type="button" size="sm" onClick={onAdd} disabled={disabled}>
+        <Plus />
         {t("interviewPrep.list.newPlan")}
       </Button>
     </div>

@@ -1,8 +1,15 @@
 "use client";
 
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, Plus } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 type PrepListEmptyProps = {
   onAdd: () => void;
@@ -12,22 +19,21 @@ export default function PrepListEmpty({ onAdd }: PrepListEmptyProps) {
   const { t } = useLanguage();
 
   return (
-    <div className="flex min-h-[40vh] flex-col items-center justify-center gap-4 text-center">
-      <GraduationCap
-        className="h-12 w-12 text-muted-foreground"
-        aria-hidden
-      />
-      <div className="space-y-1">
-        <h2 className="text-h2 text-foreground">
-          {t("interviewPrep.list.emptyTitle")}
-        </h2>
-        <p className="text-body-sm text-muted-foreground">
-          {t("interviewPrep.list.empty")}
-        </p>
-      </div>
-      <Button type="button" variant="primary" onClick={onAdd}>
-        {t("interviewPrep.list.newPlan")}
-      </Button>
-    </div>
+    <Card className="mx-auto max-w-lg">
+      <CardHeader className="items-center text-center">
+        <GraduationCap
+          className="mb-2 size-10 text-muted-foreground"
+          aria-hidden
+        />
+        <CardTitle>{t("interviewPrep.list.emptyTitle")}</CardTitle>
+        <CardDescription>{t("interviewPrep.list.empty")}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex justify-center pb-6">
+        <Button type="button" onClick={onAdd}>
+          <Plus />
+          {t("interviewPrep.list.newPlan")}
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

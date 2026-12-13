@@ -40,6 +40,7 @@ export default function PrepCreateDrawer({
             cvs={cvs}
             loading={loading}
             embedded
+            fetchJobDescriptions={open}
             onSubmit={onSubmit}
             onCancel={() => onOpenChange(false)}
           />

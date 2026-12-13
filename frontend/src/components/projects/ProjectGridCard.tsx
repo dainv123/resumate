@@ -12,9 +12,10 @@ import {
 import type { CV } from "@/lib/cv";
 import type { Project } from "@/lib/projects";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardFooter, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -59,63 +60,50 @@ export default function ProjectGridCard({
   const LinkedIcon = linkedCount > 0 ? Link2 : Link2Off;
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden shadow-none">
-      <div className="relative flex aspect-[16/10] items-center justify-center border-b border-border bg-muted">
-        {hasCover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={project.imageUrl}
-            alt=""
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <span
-            className="select-none text-display font-semibold tracking-tight text-muted-foreground/40"
-            aria-hidden
-          >
+    <Card className="overflow-hidden shadow-none">
+      <div className="flex items-center gap-3 bg-muted/60 px-3 py-3">
+        <Avatar className="size-10 shrink-0 rounded-md border border-border bg-background">
+          {hasCover ? (
+            <AvatarImage src={project.imageUrl} alt="" className="rounded-md" />
+          ) : null}
+          <AvatarFallback className="rounded-md text-xs font-semibold">
             {projectCoverLetter(project.name)}
-          </span>
-        )}
-        <div className="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5">
+          </AvatarFallback>
+        </Avatar>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          <FolderKanban
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden
+          />
           <Badge
             variant={linkedCount > 0 ? "info" : "outline"}
             icon={LinkedIcon}
-            className={
-              linkedCount > 0
-                ? "shadow-sm"
-                : "bg-background/90 backdrop-blur-sm"
-            }
+            className={linkedCount > 0 ? undefined : "bg-background"}
           >
             {linkedCount > 0
               ? t("projectsGrid.linked", { count: linkedCount })
               : t("projectsGrid.notLinked")}
           </Badge>
         </div>
-        {!hasCover ? (
-          <FolderKanban
-            className="pointer-events-none absolute right-3 top-3 h-4 w-4 text-muted-foreground/50"
-            aria-hidden
-          />
-        ) : null}
       </div>
 
-      <CardHeader className="space-y-3 p-4">
+      <CardContent className="space-y-2 p-3">
         <div className="min-w-0 space-y-1">
           <TruncatedTooltip
             as="h3"
             text={project.name}
-            className="text-h3 font-semibold text-foreground"
+            className="text-sm font-semibold text-foreground"
           />
           <TruncatedTooltip
             as="p"
             text={project.role}
-            className="text-body-sm text-muted-foreground"
+            className="text-xs text-muted-foreground"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
           {techVisible.length === 0 ? (
-            <span className="text-caption text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {t("projectsGrid.noTech")}
             </span>
           ) : (
@@ -126,7 +114,7 @@ export default function ProjectGridCard({
                 </Badge>
               ))}
               {techOverflow > 0 ? (
-                <span className="text-caption text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {t("projectsGrid.techOverflow", { count: techOverflow })}
                 </span>
               ) : null}
@@ -135,8 +123,8 @@ export default function ProjectGridCard({
         </div>
 
         {nameVisible.length > 0 ? (
-          <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
-            <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <FileText className="size-3.5 shrink-0" aria-hidden />
             <span className="min-w-0 truncate">
               {nameVisible.map((cv) => cv.originalFileName).join(", ")}
               {nameOverflow > 0
@@ -145,19 +133,20 @@ export default function ProjectGridCard({
             </span>
           </p>
         ) : null}
-      </CardHeader>
+      </CardContent>
 
-      <CardFooter className="mt-auto justify-between gap-2 border-t border-border p-3">
-        <div className="flex items-center gap-1">
+      <CardFooter className="justify-between gap-2 p-3 pt-0">
+        <div className="flex items-center gap-1.5">
           <Button
             type="button"
-            variant="table"
+            variant="outline"
+            size="sm"
             onClick={() => onEdit(project)}
           >
             {t("projectsGrid.edit")}
           </Button>
           {showDemo ? (
-            <Button asChild variant="table" size="icon-sm">
+            <Button asChild variant="outline" size="icon-sm">
               <a
                 href={project.demoLink}
                 target="_blank"
@@ -169,7 +158,7 @@ export default function ProjectGridCard({
             </Button>
           ) : null}
           {showGithub ? (
-            <Button asChild variant="table" size="icon-sm">
+            <Button asChild variant="outline" size="icon-sm">
               <a
                 href={project.githubLink}
                 target="_blank"
@@ -185,7 +174,7 @@ export default function ProjectGridCard({
           <DropdownMenuTrigger asChild>
             <Button
               type="button"
-              variant="table"
+              variant="outline"
               size="icon-sm"
               aria-label={t("projectsGrid.more")}
             >

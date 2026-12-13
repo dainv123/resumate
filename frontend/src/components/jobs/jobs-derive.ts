@@ -3,6 +3,17 @@
  * Mirrors JobTailorHistory merge rules.
  */
 
+import type { LucideIcon } from "lucide-react";
+import {
+  FileText,
+  Gauge,
+  MessagesSquare,
+  Search,
+  Send,
+  Trophy,
+  Wand2,
+  XCircle,
+} from "lucide-react";
 import type {
   CompatibilityAnalysis,
   CV,
@@ -45,6 +56,28 @@ export function jobApplicationStageBadgeVariant(
       return "success";
     case "closed":
       return "muted";
+    default: {
+      const _exhaustive: never = stage;
+      return _exhaustive;
+    }
+  }
+}
+
+/** Stage-specific Lucide icons (prefix on stage Badge). */
+export function jobApplicationStageIcon(
+  stage: JobApplicationStage
+): LucideIcon {
+  switch (stage) {
+    case "applied":
+      return Send;
+    case "screening":
+      return Search;
+    case "interview":
+      return MessagesSquare;
+    case "offer":
+      return Trophy;
+    case "closed":
+      return XCircle;
     default: {
       const _exhaustive: never = stage;
       return _exhaustive;
@@ -104,6 +137,21 @@ export function jobsActionBadgeVariant(
       return "warning";
     case "tailor":
       return "success";
+    default: {
+      const _exhaustive: never = action;
+      return _exhaustive;
+    }
+  }
+}
+
+export function jobsActionBadgeIcon(action: JobsAction): LucideIcon {
+  switch (action) {
+    case "analyze":
+      return Gauge;
+    case "cover-letter":
+      return FileText;
+    case "tailor":
+      return Wand2;
     default: {
       const _exhaustive: never = action;
       return _exhaustive;

@@ -135,7 +135,9 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-h1 text-foreground">{t("settings.title")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        {t("settings.title")}
+      </h1>
 
       <div className="flex flex-col gap-6 lg:flex-row lg:gap-10">
         <SettingsNav section={section} onSectionChange={setSection} />

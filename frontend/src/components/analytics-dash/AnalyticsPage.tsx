@@ -9,6 +9,7 @@ import {
 } from "@/lib/analytics";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
+import { Card, CardContent } from "@/components/ui/card";
 import AnalyticsCvTable from "./AnalyticsCvTable";
 import AnalyticsEmpty from "./AnalyticsEmpty";
 import AnalyticsFunnel from "./AnalyticsFunnel";
@@ -25,10 +26,13 @@ import {
 export default function AnalyticsPage() {
   const { t } = useLanguage();
   const [range, setRange] = useState<ApplicationsAnalyticsRange>("30");
+  const [rangeReady, setRangeReady] = useState(false);
   const [exporting, setExporting] = useState(false);
 
+  // Read persisted range once before fetching — avoid summary?range=30 then 180.
   useEffect(() => {
     setRange(parseAnalyticsRange(localStorage.getItem(ANALYTICS_RANGE_KEY)));
+    setRangeReady(true);
   }, []);
 
   const handleRangeChange = (next: ApplicationsAnalyticsRange) => {
@@ -47,6 +51,7 @@ export default function AnalyticsPage() {
     queryKey: ["analytics", "applications-summary", range],
     queryFn: () => analyticsApi.getApplicationsSummary(range),
     staleTime: 60 * 1000,
+    enabled: rangeReady,
   });
 
   const showCachedError = isError && !!summary;
@@ -73,19 +78,26 @@ export default function AnalyticsPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] space-y-6">
+    <div className="space-y-4">
       {(isError && !summary) || showCachedError ? (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/40 bg-card px-4 py-3">
-          <p className="text-body-sm text-foreground">
-            {t("analyticsDash.error")}
-            {showCachedError && dataUpdatedAt
-              ? ` ${t("analyticsDash.errorCached")}`
-              : ""}
-          </p>
-          <Button type="button" variant="outline" size="sm" onClick={() => void refetch()}>
-            {t("analyticsDash.retry")}
-          </Button>
-        </div>
+        <Card>
+          <CardContent className="flex items-center justify-between gap-3 p-4">
+            <p className="text-sm">
+              {t("analyticsDash.error")}
+              {showCachedError && dataUpdatedAt
+                ? ` ${t("analyticsDash.errorCached")}`
+                : ""}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void refetch()}
+            >
+              {t("analyticsDash.retry")}
+            </Button>
+          </CardContent>
+        </Card>
       ) : null}
 
       <AnalyticsToolbar
@@ -96,7 +108,7 @@ export default function AnalyticsPage() {
       />
 
       {isLoading && !summary ? (
-        <div className="space-y-6" aria-busy="true">
+        <div className="space-y-4" aria-busy="true">
           <AnalyticsKpiStrip loading />
           <AnalyticsFunnel loading />
           <AnalyticsCvTable loading />
@@ -108,20 +120,22 @@ export default function AnalyticsPage() {
 
       {summary && !empty ? (
         <div
-          className="space-y-6"
+          className="space-y-4"
           aria-busy={isFetching ? true : undefined}
         >
           <AnalyticsKpiStrip kpis={summary.kpis} />
-          <AnalyticsFunnel funnel={summary.funnel} />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <AnalyticsFunnel funnel={summary.funnel} />
+            <AnalyticsVelocity velocity={summary.velocity} />
+          </div>
           {insufficient ? (
             <AnalyticsInsufficient count={summary.meta.totalInRange} />
           ) : (
-            <>
+            <div className="grid gap-4 lg:grid-cols-2">
               <AnalyticsCvTable rows={summary.cvPerformance} />
               <AnalyticsInsight responseTime={summary.responseTime} />
-            </>
+            </div>
           )}
-          <AnalyticsVelocity velocity={summary.velocity} />
         </div>
       ) : null}
     </div>

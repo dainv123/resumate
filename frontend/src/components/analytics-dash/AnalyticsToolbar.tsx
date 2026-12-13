@@ -1,6 +1,6 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { CalendarRange, Download } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import {
@@ -9,10 +9,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import type { ApplicationsAnalyticsRange } from "@/lib/analytics";
-import {
-  ANALYTICS_RANGES,
-  rangeLabelKey,
-} from "./analytics-derive";
+import { ANALYTICS_RANGES, rangeLabelKey } from "./analytics-derive";
 
 type AnalyticsToolbarProps = {
   range: ApplicationsAnalyticsRange;
@@ -30,12 +27,15 @@ export default function AnalyticsToolbar({
   const { t } = useLanguage();
 
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <h1 className="text-h1 text-foreground">{t("analyticsDash.title")}</h1>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h1 className="text-2xl font-bold tracking-tight">
+        {t("analyticsDash.title")}
+      </h1>
       <div className="flex flex-wrap items-center gap-2">
         <Popover>
           <PopoverTrigger asChild>
             <Button type="button" variant="outline" size="sm">
+              <CalendarRange />
               {t(rangeLabelKey(range))}
             </Button>
           </PopoverTrigger>
@@ -45,7 +45,7 @@ export default function AnalyticsToolbar({
                 <li key={id}>
                   <button
                     type="button"
-                    className="w-full rounded-sm px-2 py-1.5 text-left text-body-sm text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="w-full rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => onRangeChange(id)}
                   >
                     {t(rangeLabelKey(id))}
@@ -63,7 +63,7 @@ export default function AnalyticsToolbar({
           loading={exporting}
           disabled={exporting}
         >
-          <Download className="h-4 w-4" aria-hidden />
+          <Download />
           {t("analyticsDash.exportCsv")}
         </Button>
       </div>

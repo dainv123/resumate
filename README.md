@@ -375,8 +375,9 @@ npm run dev           # http://localhost:5005
 ```bash
 cp env.dev.example .env.dev   # once — fill secrets
 docker compose --env-file .env.dev -f docker-compose.dev.yml up -d
-# Frontend :5000 · Backend :5001 · Postgres :5432 · Redis :6379
+# Frontend :5005 · Backend :5001 · Postgres :5432 · Redis :6379
 # Backend boot: (schema:sync if empty DB) → migration:run → Nest
+# After first v2 deploy: RUN_JOB_APPLICATIONS_BACKFILL=1 then restart backend once
 ```
 
 Use **`.env.dev`** for localhost URLs/DB. Keep root **`.env`** for remote (RDS / resumate.click) — Nest loads `.env.dev` first. Host-only: `cd backend && npm run migration:run` (or `npm run db:bootstrap` on a fresh DB).
@@ -385,7 +386,7 @@ Or: `./deployment/start-dev.sh`
 
 | Service | npm | Docker |
 |---------|-----|--------|
-| Frontend | http://localhost:5005 | http://localhost:5000 |
+| Frontend | http://localhost:5005 | http://localhost:5005 |
 | Backend | http://localhost:5001 | http://localhost:5001 |
 | AI health | http://localhost:5001/ai/health | same |
 
@@ -636,7 +637,7 @@ resumate/
 ├── deployment/            # Dev / prod scripts
 ├── testing/               # Playwright + Cucumber
 ├── docker-compose*.yml
-└── requiments/            # Product notes (verify against code)
+└── spec/                  # Product notes (verify against code)
 ```
 
 ---
@@ -645,15 +646,15 @@ resumate/
 
 | Doc | Purpose |
 |-----|---------|
-| [IDEA.md](./requiments/IDEA.md) | Product intent |
-| [INTERVIEW_PREP_FEATURE.md](./requiments/INTERVIEW_PREP_FEATURE.md) | Interview Prep contract |
+| [IDEA.md](./spec/IDEA.md) | Product intent |
+| [INTERVIEW_PREP_FEATURE.md](./spec/INTERVIEW_PREP_FEATURE.md) | Interview Prep contract |
 | [README § RAG](#interview-prep-rag-pgvector) | Question bank vector retrieval |
-| [JOB_TAILOR_FEATURES.md](./requiments/JOB_TAILOR_FEATURES.md) | Compatibility + cover letter |
+| [JOB_TAILOR_FEATURES.md](./spec/JOB_TAILOR_FEATURES.md) | Compatibility + cover letter |
 | [deployment/README.md](./deployment/README.md) | Deploy / local scripts |
 | [testing/README.md](./testing/README.md) | E2E harness |
 | [frontend/README.md](./frontend/README.md) · [backend/README.md](./backend/README.md) | Package-level notes |
 
-Other files under `requiments/` are historical — prefer this README and the codebase when they conflict.
+Other files under `spec/` are historical — prefer this README and the codebase when they conflict.
 
 ---
 

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { Providers } from "./providers";
 import PerformanceOptimizer from "@/components/ui/PerformanceOptimizer";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
 import { Toaster } from "@/components/ui/sonner";
+import { cn } from "@/lib/utils";
 
 // Language-aware metadata
 const getMetadata = (): Metadata => {
@@ -140,8 +142,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi">
+    <html lang="vi" className={cn(GeistSans.variable, "font-sans")}>
       <head>
+        {/* Legacy portfolio fonts — only used via .font-karla / .font-inter / .font-kristi */}
         <link
           href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Karla:wght@300;400;500;600;700&family=Kristi&display=swap"
           rel="stylesheet"
@@ -187,7 +190,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body suppressHydrationWarning>
+      <body className={GeistSans.className} suppressHydrationWarning>
         <GoogleAnalytics />
         <PerformanceOptimizer />
         <Providers>

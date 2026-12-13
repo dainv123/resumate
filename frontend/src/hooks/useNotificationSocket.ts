@@ -40,6 +40,7 @@ export function useNotificationSocket() {
       const socket = io(`${API_BASE_URL}/notifications`, {
         auth: { token },
         transports: ["websocket", "polling"],
+        withCredentials: true,
         reconnection: true,
       });
       socketRef.current = socket;
