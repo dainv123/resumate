@@ -147,6 +147,8 @@ const config: Config = {
         "slide-up": "slideUp 0.3s ease-out",
         "slide-in": "slideIn 0.3s ease-out",
         expand: "expandHeight 0.3s ease-out",
+        "accordion-down": "accordionDown 0.2s ease-out",
+        "accordion-up": "accordionUp 0.2s ease-out",
       },
       keyframes: {
         fadeIn: {
@@ -164,6 +166,14 @@ const config: Config = {
         expandHeight: {
           "0%": { maxHeight: "0", opacity: "0" },
           "100%": { maxHeight: "2000px", opacity: "1" },
+        },
+        accordionDown: {
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
+        },
+        accordionUp: {
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
         },
       },
       boxShadow: {

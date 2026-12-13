@@ -38,6 +38,54 @@ export interface TimelineDataPoint {
   activities: number;
 }
 
+export type ApplicationsAnalyticsRange = "30" | "90" | "180" | "365" | "all";
+
+export type ApplicationsKpiMetric = {
+  value: number;
+  deltaPct: number | null;
+};
+
+export type ApplicationsAnalyticsSummary = {
+  range: {
+    id: ApplicationsAnalyticsRange;
+    from: string;
+    to: string;
+    previousFrom: string;
+    previousTo: string;
+  };
+  kpis: {
+    applicationsSent: ApplicationsKpiMetric;
+    responseRate: ApplicationsKpiMetric;
+    interviewRate: ApplicationsKpiMetric;
+    offerRate: ApplicationsKpiMetric;
+  };
+  funnel: Array<{
+    stage: string;
+    count: number;
+    conversionFromPrevious: number | null;
+  }>;
+  cvPerformance: Array<{
+    cvId: string | null;
+    cvLabel: string;
+    applications: number;
+    responses: number;
+    responseRate: number;
+    isBest: boolean;
+  }>;
+  responseTime: {
+    avgDaysToFirstResponse: number | null;
+    insightKey: string | null;
+  };
+  velocity: {
+    avgPerWeek: number;
+    sparkline: number[];
+  };
+  meta: {
+    totalInRange: number;
+    insufficient: boolean;
+  };
+};
+
 export const analyticsApi = {
   getStats: async (): Promise<AnalyticsStats> => {
     const response = await api.get('/analytics/stats');
@@ -81,6 +129,26 @@ export const analyticsApi = {
       resourceId,
       metadata,
     });
+  },
+
+  getApplicationsSummary: async (
+    range: ApplicationsAnalyticsRange = "30"
+  ): Promise<ApplicationsAnalyticsSummary> => {
+    const response = await api.get("/analytics/applications/summary", {
+      params: { range },
+    });
+    return response.data;
+  },
+
+  /** Returns CSV text for client download. */
+  exportApplicationsCsv: async (
+    range: ApplicationsAnalyticsRange = "30"
+  ): Promise<string> => {
+    const response = await api.get("/analytics/applications/export.csv", {
+      params: { range },
+      responseType: "text",
+    });
+    return response.data;
   },
 };
 

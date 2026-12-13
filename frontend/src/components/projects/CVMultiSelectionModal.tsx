@@ -8,7 +8,6 @@ import { CV } from "@/lib/cv";
 import { formatDate } from "@/lib/utils";
 import { FileText, Search, Sparkles, ExternalLink } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { CVUtils } from "@/utils/cv.utils";
 
 interface CVMultiSelectionModalProps {
   isOpen: boolean;

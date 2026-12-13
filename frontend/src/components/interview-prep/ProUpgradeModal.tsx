@@ -1,57 +1,71 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { Crown } from "lucide-react";
-import Modal from "@/components/ui/Modal";
-import Button from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Button } from "@/components/ui/Button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export type ProUpgradeReason = "plans" | "questions" | "mockDrills" | "export";
 
-interface ProUpgradeModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+type ProUpgradeModalProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   reason: ProUpgradeReason;
-}
+};
 
 export default function ProUpgradeModal({
-  isOpen,
-  onClose,
+  open,
+  onOpenChange,
   reason,
 }: ProUpgradeModalProps) {
   const { t } = useLanguage();
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      size="md"
-      title={
-        <span className="flex items-center gap-2">
-          <Crown className="h-5 w-5 text-amber-500" />
-          {t("interviewPrep.proUpgrade.title")}
-        </span>
-      }>
-      <p className="text-sm text-main mb-4">
-        {t(`interviewPrep.proUpgrade.${reason}`)}
-      </p>
-      <ul className="text-sm text-dark space-y-2 mb-6 list-disc list-inside">
-        <li>{t("interviewPrep.proUpgrade.benefitPlans")}</li>
-        <li>{t("interviewPrep.proUpgrade.benefitQuestions")}</li>
-        <li>{t("interviewPrep.proUpgrade.benefitMock")}</li>
-        <li>{t("interviewPrep.proUpgrade.benefitExport")}</li>
-      </ul>
-      <div className="flex gap-3 justify-end">
-        <Button variant="outline" onClick={onClose}>
-          {t("interviewPrep.proUpgrade.dismiss")}
-        </Button>
-        <Link href="/dashboard/settings">
-          <Button onClick={onClose}>
-            {t("interviewPrep.proUpgrade.cta")}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Crown className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+            {t("interviewPrep.proUpgrade.title")}
+          </DialogTitle>
+          <DialogDescription>
+            {t(`interviewPrep.proUpgrade.${reason}`)}
+          </DialogDescription>
+        </DialogHeader>
+
+        <ul className="list-inside list-disc space-y-2 text-body-sm text-foreground">
+          <li>{t("interviewPrep.proUpgrade.benefitPlans")}</li>
+          <li>{t("interviewPrep.proUpgrade.benefitQuestions")}</li>
+          <li>{t("interviewPrep.proUpgrade.benefitMock")}</li>
+          <li>{t("interviewPrep.proUpgrade.benefitExport")}</li>
+        </ul>
+
+        <DialogFooter className="gap-2 sm:justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            {t("interviewPrep.proUpgrade.dismiss")}
           </Button>
-        </Link>
-      </div>
-    </Modal>
+          <Button asChild variant="primary">
+            <Link
+              href="/dashboard/settings?section=plan"
+              onClick={() => onOpenChange(false)}
+            >
+              {t("interviewPrep.proUpgrade.cta")}
+            </Link>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

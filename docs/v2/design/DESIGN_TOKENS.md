@@ -86,6 +86,19 @@ shadcn/ui HSL convention (`--token: H S% L%`). Applied via `hsl(var(--token))`.
 
 Each value is HSL, one set light + one set dark. Match shadcn/ui convention exactly.
 
+### Badge semantic variants (`components/ui/badge.tsx`)
+Map stage tokens — **solid fill**: `border` + `bg` = same stage color, `text` contrasts (white, except `warning` uses `foreground` on amber). Optional Lucide `icon` — not color-only.
+
+| variant | token | typical use |
+|---------|-------|-------------|
+| `neutral` | stage-applied | Original CV |
+| `info` | stage-screening | Analyze |
+| `warning` | stage-interview | Cover letter |
+| `success` | stage-offer | Tailor / Tailored |
+| `muted` | stage-closed | Inactive |
+
+Also: `default` · `secondary` · `destructive` · `outline`.
+
 ## Icon
 Lucide. 16 in buttons, 18 in table rows, 20 in nav, 24 in headers.
 

@@ -9,6 +9,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronsLeft, ChevronsRight, FileText } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,6 +31,14 @@ type SidebarProps = {
 
 function isActive(pathname: string, href: string) {
   if (href === "/dashboard") return pathname === "/dashboard";
+  // Job Tailor workspace belongs under Jobs in the nav.
+  if (href === "/dashboard/jobs") {
+    return (
+      pathname === "/dashboard/jobs" ||
+      pathname.startsWith("/dashboard/jobs/") ||
+      pathname.startsWith("/dashboard/job-tailor")
+    );
+  }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -41,6 +50,10 @@ export default function Sidebar({
   className,
 }: SidebarProps) {
   const pathname = usePathname();
+  const { t } = useLanguage();
+  const collapseLabel = collapsed
+    ? t("shell.expandSidebar")
+    : t("shell.collapseSidebar");
 
   return (
     <aside
@@ -74,6 +87,7 @@ export default function Sidebar({
             {PRIMARY_NAV.map((item) => {
               const active = isActive(pathname, item.href);
               const Icon = item.icon;
+              const label = t(item.labelKey);
               const link = (
                 <Link
                   key={item.id}
@@ -83,19 +97,19 @@ export default function Sidebar({
                     "flex items-center gap-3 rounded-sm px-3 py-2 text-body transition-colors duration-[var(--motion-fast)]",
                     collapsed && "justify-center px-0",
                     active
-                      ? "border-l-2 border-primary bg-primary/10 text-primary"
+                      ? "border-l-2 border-primary bg-primary/10 text-foreground"
                       : "border-l-2 border-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
                   )}
                 >
                   <Icon className="h-5 w-5 shrink-0" />
-                  {!collapsed && <span>{item.label}</span>}
+                  {!collapsed && <span>{label}</span>}
                 </Link>
               );
               if (!collapsed) return link;
               return (
                 <Tooltip key={item.id}>
                   <TooltipTrigger asChild>{link}</TooltipTrigger>
-                  <TooltipContent side="right">{item.label}</TooltipContent>
+                  <TooltipContent side="right">{label}</TooltipContent>
                 </Tooltip>
               );
             })}
@@ -105,6 +119,7 @@ export default function Sidebar({
             {SECONDARY_NAV.map((item) => {
               const active = isActive(pathname, item.href);
               const Icon = item.icon;
+              const label = t(item.labelKey);
               const link = (
                 <Link
                   key={item.id}
@@ -114,19 +129,19 @@ export default function Sidebar({
                     "flex items-center gap-3 rounded-sm px-3 py-2 text-body transition-colors duration-[var(--motion-fast)]",
                     collapsed && "justify-center px-0",
                     active
-                      ? "border-l-2 border-primary bg-primary/10 text-primary"
+                      ? "border-l-2 border-primary bg-primary/10 text-foreground"
                       : "border-l-2 border-transparent text-muted-foreground hover:bg-accent hover:text-foreground"
                   )}
                 >
                   <Icon className="h-5 w-5 shrink-0" />
-                  {!collapsed && <span>{item.label}</span>}
+                  {!collapsed && <span>{label}</span>}
                 </Link>
               );
               if (!collapsed) return link;
               return (
                 <Tooltip key={item.id}>
                   <TooltipTrigger asChild>{link}</TooltipTrigger>
-                  <TooltipContent side="right">{item.label}</TooltipContent>
+                  <TooltipContent side="right">{label}</TooltipContent>
                 </Tooltip>
               );
             })}
@@ -143,7 +158,7 @@ export default function Sidebar({
               size="icon"
               className="w-full"
               onClick={onToggleCollapsed}
-              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={collapseLabel}
             >
               {collapsed ? (
                 <ChevronsRight className="h-4 w-4" />
@@ -152,9 +167,7 @@ export default function Sidebar({
               )}
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="right">
-            {collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          </TooltipContent>
+          <TooltipContent side="right">{collapseLabel}</TooltipContent>
         </Tooltip>
       </div>
     </aside>

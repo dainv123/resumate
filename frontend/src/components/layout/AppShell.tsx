@@ -9,6 +9,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -17,6 +18,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import CommandPalette from "@/components/command/CommandPalette";
 import Sidebar from "./Sidebar";
 import Topbar, { applyThemePreference } from "./Topbar";
+import {
+  applyDensity,
+  parseDensity,
+  DENSITY_KEY,
+} from "@/components/settings/settings-derive";
 import {
   SIDEBAR_COLLAPSED_KEY,
   THEME_PREFERENCE_KEY,
@@ -29,6 +35,7 @@ type AppShellProps = {
 
 export default function AppShell({ children }: AppShellProps) {
   const { user, loading } = useAuth();
+  const { t } = useLanguage();
   const { setTheme } = useTheme();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
@@ -46,6 +53,7 @@ export default function AppShell({ children }: AppShellProps) {
       if (pref === "light" || pref === "dark" || pref === "system") {
         applyThemePreference(pref, setTheme);
       }
+      applyDensity(parseDensity(localStorage.getItem(DENSITY_KEY)));
     } catch {
       setShellError(true);
     }
@@ -132,10 +140,10 @@ export default function AppShell({ children }: AppShellProps) {
                 >
                   <div>
                     <p className="text-h3 text-foreground">
-                      Something went wrong.
+                      {t("shell.errorTitle")}
                     </p>
                     <p className="text-body-sm text-muted-foreground">
-                      The app shell failed to load.
+                      {t("shell.errorBody")}
                     </p>
                   </div>
                   <Button
@@ -143,7 +151,7 @@ export default function AppShell({ children }: AppShellProps) {
                     variant="outline"
                     onClick={() => window.location.reload()}
                   >
-                    Retry
+                    {t("shell.retry")}
                   </Button>
                 </div>
               )}

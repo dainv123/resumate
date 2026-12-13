@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  Bell,
   Briefcase,
   FileText,
   FolderKanban,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import { useCvsPaginated } from "@/hooks/useCvs";
 import { projectsApi } from "@/lib/projects";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -69,9 +71,26 @@ function applyThemePreference(
 }
 
 const CREATE_ACTIONS = [
-  { id: "new-job", label: "New job", href: "/dashboard/job-tailor" },
-  { id: "new-cv", label: "New CV", href: "/dashboard/cv" },
-  { id: "new-project", label: "New project", href: "/dashboard/projects" },
+  {
+    id: "new-job",
+    labelKey: "commandPalette.create.newJob",
+    href: "/dashboard/job-tailor",
+  },
+  {
+    id: "new-cv",
+    labelKey: "commandPalette.create.newCv",
+    href: "/dashboard/cv",
+  },
+  {
+    id: "new-project",
+    labelKey: "commandPalette.create.newProject",
+    href: "/dashboard/projects",
+  },
+  {
+    id: "new-prep",
+    labelKey: "commandPalette.create.newPrep",
+    href: "/dashboard/interview-prep",
+  },
 ] as const;
 
 export default function CommandPalette({
@@ -79,6 +98,7 @@ export default function CommandPalette({
   onOpenChange,
 }: CommandPaletteProps) {
   const router = useRouter();
+  const { t } = useLanguage();
   const { setTheme } = useTheme();
   const [query, setQuery] = useState("");
   const [deferredQuery, setDeferredQuery] = useState("");
@@ -137,8 +157,8 @@ export default function CommandPalette({
       setDeferredQuery("");
       return;
     }
-    const t = window.setTimeout(() => setDeferredQuery(query), 150);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => setDeferredQuery(query), 150);
+    return () => window.clearTimeout(timer);
   }, [query, open]);
 
   const go = (href: string) => {
@@ -146,9 +166,10 @@ export default function CommandPalette({
     router.push(href);
   };
 
-  const setThemeAction = (preference: ThemePreference, label: string) => {
+  const setThemeAction = (preference: ThemePreference) => {
     applyThemePreference(preference, setTheme);
-    toast(`Theme: ${label}`);
+    const label = t(`commandPalette.theme.${preference}`);
+    toast(t("commandPalette.theme.toast", { label }));
     onOpenChange(false);
   };
 
@@ -160,7 +181,7 @@ export default function CommandPalette({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        aria-label="Command palette"
+        aria-label={t("commandPalette.ariaLabel")}
         className={cn(
           "overflow-hidden p-0 gap-0 max-w-lg w-[calc(100%-2rem)] sm:w-full",
           "[&>button]:hidden"
@@ -168,7 +189,7 @@ export default function CommandPalette({
       >
         <Command shouldFilter={false} className="rounded-lg border-0">
           <CommandInput
-            placeholder="Search jobs, CVs, projects…"
+            placeholder={t("commandPalette.placeholder")}
             value={query}
             onValueChange={setQuery}
             autoFocus
@@ -180,10 +201,10 @@ export default function CommandPalette({
               className="mx-2 mt-2 flex flex-col gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 sm:flex-row sm:items-center sm:justify-between"
             >
               <p className="text-body-sm text-foreground">
-                Couldn&apos;t load results.
+                {t("commandPalette.error")}
               </p>
               <Button type="button" variant="outline" size="sm" onClick={retry}>
-                Retry
+                {t("commandPalette.retry")}
               </Button>
             </div>
           )}
@@ -191,25 +212,34 @@ export default function CommandPalette({
           <CommandList>
             {!searching && (
               <>
-                <CommandGroup heading="Navigation">
-                  {[...PRIMARY_NAV, ...SECONDARY_NAV].map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <CommandItem
-                        key={item.id}
-                        value={`nav-${item.id}`}
-                        onSelect={() => go(item.href)}
-                      >
-                        <Icon />
-                        <span>{item.label}</span>
-                      </CommandItem>
-                    );
-                  })}
+                <CommandGroup heading={t("commandPalette.groups.navigation")}>
+                  {[...PRIMARY_NAV, ...SECONDARY_NAV].map(
+                    (item) => {
+                      const Icon = item.icon;
+                      return (
+                        <CommandItem
+                          key={item.id}
+                          value={`nav-${item.id}`}
+                          onSelect={() => go(item.href)}
+                        >
+                          <Icon />
+                          <span>{t(item.labelKey)}</span>
+                        </CommandItem>
+                      );
+                    }
+                  )}
+                  <CommandItem
+                    value="nav-notifications"
+                    onSelect={() => go("/dashboard/notifications")}
+                  >
+                    <Bell />
+                    <span>{t("shell.notifications.pageTitle")}</span>
+                  </CommandItem>
                 </CommandGroup>
 
                 <CommandSeparator />
 
-                <CommandGroup heading="Create">
+                <CommandGroup heading={t("commandPalette.groups.create")}>
                   {CREATE_ACTIONS.map((action) => (
                     <CommandItem
                       key={action.id}
@@ -217,34 +247,34 @@ export default function CommandPalette({
                       onSelect={() => go(action.href)}
                     >
                       <Plus />
-                      <span>{action.label}</span>
+                      <span>{t(action.labelKey)}</span>
                     </CommandItem>
                   ))}
                 </CommandGroup>
 
                 <CommandSeparator />
 
-                <CommandGroup heading="Theme">
+                <CommandGroup heading={t("commandPalette.groups.theme")}>
                   <CommandItem
                     value="theme-light"
-                    onSelect={() => setThemeAction("light", "Light")}
+                    onSelect={() => setThemeAction("light")}
                   >
                     <Sun />
-                    <span>Light</span>
+                    <span>{t("commandPalette.theme.light")}</span>
                   </CommandItem>
                   <CommandItem
                     value="theme-dark"
-                    onSelect={() => setThemeAction("dark", "Dark")}
+                    onSelect={() => setThemeAction("dark")}
                   >
                     <Moon />
-                    <span>Dark</span>
+                    <span>{t("commandPalette.theme.dark")}</span>
                   </CommandItem>
                   <CommandItem
                     value="theme-system"
-                    onSelect={() => setThemeAction("system", "System")}
+                    onSelect={() => setThemeAction("system")}
                   >
                     <Laptop />
-                    <span>System</span>
+                    <span>{t("commandPalette.theme.system")}</span>
                   </CommandItem>
                 </CommandGroup>
 
@@ -273,7 +303,7 @@ export default function CommandPalette({
                 )}
 
                 {!isLoading && jobHits.length > 0 && (
-                  <CommandGroup heading="Jobs">
+                  <CommandGroup heading={t("commandPalette.groups.jobs")}>
                     {jobHits.map((cv) => (
                       <CommandItem
                         key={`job-${cv.id}`}
@@ -284,7 +314,9 @@ export default function CommandPalette({
                       >
                         <Briefcase />
                         <span className="truncate">
-                          {cv.originalFileName} · Tailored
+                          {t("commandPalette.tailoredRow", {
+                            name: cv.originalFileName,
+                          })}
                         </span>
                       </CommandItem>
                     ))}
@@ -292,7 +324,7 @@ export default function CommandPalette({
                 )}
 
                 {!isLoading && cvHits.length > 0 && (
-                  <CommandGroup heading="CVs">
+                  <CommandGroup heading={t("commandPalette.groups.cvs")}>
                     {cvHits.map((cv) => (
                       <CommandItem
                         key={`cv-${cv.id}`}
@@ -303,7 +335,9 @@ export default function CommandPalette({
                         <div className="flex min-w-0 flex-col">
                           <span className="truncate">{cv.originalFileName}</span>
                           <span className="text-caption text-muted-foreground">
-                            Version {cv.version}
+                            {t("commandPalette.version", {
+                              version: cv.version,
+                            })}
                           </span>
                         </div>
                       </CommandItem>
@@ -312,7 +346,7 @@ export default function CommandPalette({
                 )}
 
                 {!isLoading && projectHits.length > 0 && (
-                  <CommandGroup heading="Projects">
+                  <CommandGroup heading={t("commandPalette.groups.projects")}>
                     {projectHits.map((project) => (
                       <CommandItem
                         key={`project-${project.id}`}
@@ -332,12 +366,12 @@ export default function CommandPalette({
                 )}
 
                 {noResults && (
-                  <CommandEmpty>No results.</CommandEmpty>
+                  <CommandEmpty>{t("commandPalette.noResults")}</CommandEmpty>
                 )}
 
                 <CommandSeparator />
 
-                <CommandGroup heading="Create">
+                <CommandGroup heading={t("commandPalette.groups.create")}>
                   {CREATE_ACTIONS.map((action) => (
                     <CommandItem
                       key={`search-create-${action.id}`}
@@ -345,7 +379,7 @@ export default function CommandPalette({
                       onSelect={() => go(action.href)}
                     >
                       <Plus />
-                      <span>{action.label}</span>
+                      <span>{t(action.labelKey)}</span>
                     </CommandItem>
                   ))}
                 </CommandGroup>

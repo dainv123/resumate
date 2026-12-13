@@ -1,15 +1,15 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
-import { Calendar, Download, ExternalLink, Play, Target } from "lucide-react";
-import { PrepJobDescriptionSummary } from "@/lib/interview-prep";
+import { Calendar, Download, Play, Target } from "lucide-react";
+import type { PrepJobDescriptionSummary } from "@/lib/interview-prep";
 import { daysUntilInterviewDate } from "@/lib/interview-prep-utils";
 import { useLanguage } from "@/contexts/LanguageContext";
-import Button from "@/components/ui/Button";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/card";
+import PrepJdCvLinks from "./PrepJdCvLinks";
 
-interface PrepPlanHeroProps {
+type PrepPlanHeroProps = {
   jobDescription?: PrepJobDescriptionSummary;
   cvName?: string;
   cvId?: string;
@@ -22,7 +22,7 @@ interface PrepPlanHeroProps {
   onStartSession: () => void;
   onExport: () => void;
   exporting?: boolean;
-}
+};
 
 export default function PrepPlanHero({
   jobDescription,
@@ -38,32 +38,24 @@ export default function PrepPlanHero({
   onExport,
   exporting,
 }: PrepPlanHeroProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const daysLeft = daysUntilInterviewDate(interviewDate);
   const radius = 44;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (readinessScore / 100) * circumference;
+  const locale = language === "vi" ? "vi-VN" : "en-US";
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-blue/10 p-6 shadow-sm">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-blue/20 blur-3xl"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-12 -left-12 h-40 w-40 rounded-full bg-dark/5 blur-3xl"
-      />
-
-      <div className="relative flex flex-col lg:flex-row lg:items-center gap-6">
-        <div className="relative w-24 h-24 flex-shrink-0 mx-auto lg:mx-0">
-          <svg className="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+    <Card className="space-y-6 p-6 shadow-none">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
+        <div className="relative mx-auto h-24 w-24 shrink-0 lg:mx-0">
+          <svg className="h-24 w-24 -rotate-90" viewBox="0 0 100 100">
             <circle
               cx="50"
               cy="50"
               r={radius}
               fill="none"
-              className="stroke-blue/25"
+              className="stroke-muted"
               strokeWidth="8"
             />
             <circle
@@ -71,114 +63,104 @@ export default function PrepPlanHero({
               cy="50"
               r={radius}
               fill="none"
-              className={isReady ? "stroke-green-500" : "stroke-blue-600"}
+              className={isReady ? "stroke-stage-offer" : "stroke-primary"}
               strokeWidth="8"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={offset}
             />
           </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-dark">
-            <span className="text-2xl font-bold">{readinessScore}</span>
-            <span className="text-[10px] text-main">/100</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-foreground">
+            <span className="text-h2 font-semibold">{readinessScore}</span>
+            <span className="text-caption text-muted-foreground">/100</span>
           </div>
         </div>
 
-        <div className="flex-1 min-w-0 text-center lg:text-left">
-          <p className="text-xs uppercase tracking-wide text-main mb-1">
+        <div className="min-w-0 flex-1 text-center lg:text-left">
+          <p className="mb-1 text-caption uppercase tracking-wide text-muted-foreground">
             {t("interviewPrep.hero.preparingFor")}
           </p>
-          <h1 className="text-xl sm:text-2xl font-bold font-inter text-dark break-words">
+          <h1 className="text-h1 break-words text-foreground">
             {jobDescription?.title ?? t("interviewPrep.detail.title")}
           </h1>
-          <div className="text-sm text-main mt-1 flex flex-wrap items-center justify-center lg:justify-start gap-x-2 gap-y-1">
-            {jobDescription?.company ? (
-              <span>{jobDescription.company}</span>
-            ) : null}
-            {jobDescription?.company && cvName ? (
-              <span aria-hidden>·</span>
-            ) : null}
-            {cvName ? (
-              cvId ? (
-                <Link
-                  href={`/dashboard/cv/${cvId}`}
-                  className="inline-flex items-center gap-1 text-blue font-medium hover:underline"
-                  title={cvName}>
-                  <span className="break-all">
-                    {t("interviewPrep.jd.cv").replace("{{name}}", cvName)}
-                  </span>
-                  <ExternalLink className="h-3.5 w-3.5 flex-shrink-0" />
-                </Link>
-              ) : (
-                <span className="break-all">
-                  {t("interviewPrep.jd.cv").replace("{{name}}", cvName)}
-                </span>
-              )
-            ) : null}
-          </div>
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 mt-3 text-sm">
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border",
-                daysLeft <= 2
-                  ? "bg-yellow/15 text-yellow-700 border-yellow/30"
-                  : "bg-blue/10 text-dark border-blue/20",
-              )}>
-              <Calendar className="h-3.5 w-3.5" />
+          <PrepJdCvLinks
+            className="mt-2 items-center lg:items-start"
+            layout="stack"
+            jdTitle={
+              jobDescription?.company || jobDescription?.title || undefined
+            }
+            jdId={jobDescription?.id}
+            cvName={cvName}
+            cvId={cvId}
+          />
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+            <Badge
+              variant={daysLeft <= 2 ? "warning" : "outline"}
+              icon={Calendar}
+            >
               {daysLeft === 0
                 ? t("interviewPrep.hero.interviewToday")
-                : t("interviewPrep.hero.daysLeft").replace(
-                    "{{days}}",
-                    String(daysLeft),
-                  )}
+                : t("interviewPrep.hero.daysLeft", { days: daysLeft })}
               {" · "}
-              {new Date(interviewDate).toLocaleDateString()}
-            </span>
-            {isReady && (
-              <span className="inline-flex items-center gap-1 text-xs bg-green-50 text-green-700 border border-green-200 px-2 py-1 rounded-full">
-                <Target className="h-3.5 w-3.5" />
-                {t("interviewPrep.readiness.ready")}
-              </span>
+              {new Date(interviewDate).toLocaleDateString(locale)}
+            </Badge>
+            {isReady ? (
+              <Badge variant="success" icon={Target}>
+                {t("interviewPrep.hero.statusReady")}
+              </Badge>
+            ) : (
+              <Badge variant="muted">
+                {t("interviewPrep.hero.statusBuilding")}
+              </Badge>
             )}
           </div>
         </div>
 
-        <div className="relative flex flex-col sm:flex-row lg:flex-col gap-2 flex-shrink-0">
-          <Button onClick={onStartSession}>
-            <Play className="h-4 w-4 mr-2" />
+        <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:flex-col">
+          <Button type="button" variant="primary" onClick={onStartSession}>
+            <Play aria-hidden />
             {t("interviewPrep.today.startSession")}
           </Button>
-          <Button variant="outline" loading={exporting} onClick={onExport}>
-            <Download className="h-4 w-4 mr-2" />
+          <Button
+            type="button"
+            variant="outline"
+            loading={exporting}
+            onClick={onExport}
+          >
+            <Download aria-hidden />
             {t("interviewPrep.export.cheatSheet")}
           </Button>
         </div>
       </div>
 
-      <div className="relative grid grid-cols-2 sm:grid-cols-3 gap-3 mt-6 pt-5 border-t border-blue/15">
-        <div className="text-center sm:text-left">
-          <p className="text-xs text-main">{t("interviewPrep.hero.roadmapDone")}</p>
-          <p className="text-lg font-semibold text-dark">{roadmapPercent}%</p>
+      <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3">
+        <div>
+          <p className="text-caption text-muted-foreground">
+            {t("interviewPrep.hero.roadmapDone")}
+          </p>
+          <p className="text-h3 font-semibold text-foreground">
+            {roadmapPercent}%
+          </p>
         </div>
-        <div className="text-center sm:text-left">
-          <p className="text-xs text-main">{t("interviewPrep.hero.questionsDone")}</p>
-          <p className="text-lg font-semibold text-dark">
+        <div>
+          <p className="text-caption text-muted-foreground">
+            {t("interviewPrep.hero.questionsDone")}
+          </p>
+          <p className="text-h3 font-semibold text-foreground">
             {questionsPracticed}/{questionsTotal}
           </p>
         </div>
-        <div className="text-center sm:text-left col-span-2 sm:col-span-1">
-          <p className="text-xs text-main">{t("interviewPrep.readiness.title")}</p>
-          <p
-            className={cn(
-              "text-lg font-semibold",
-              isReady ? "text-green-600" : "text-dark",
-            )}>
+        <div className="col-span-2 sm:col-span-1">
+          <p className="text-caption text-muted-foreground">
+            {t("interviewPrep.readiness.title")}
+          </p>
+          <p className="text-h3 font-semibold text-foreground">
             {isReady
               ? t("interviewPrep.hero.statusReady")
               : t("interviewPrep.hero.statusBuilding")}
           </p>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

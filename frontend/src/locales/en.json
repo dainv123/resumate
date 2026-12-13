@@ -288,9 +288,22 @@
     "title": "Settings",
     "subtitle": "Manage your account settings and preferences",
     "profile": "Profile",
+    "preferences": "Preferences",
     "language": "Language",
-    "planAndUsage": "Plan & Usage",
+    "planAndUsage": "Plan & usage",
     "privacy": "Privacy",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "density": "Density",
+    "densityComfortable": "Comfortable",
+    "densityCompact": "Compact",
+    "densityHint": "Compact shortens list and table rows.",
+    "usageError": "Couldn't load usage.",
+    "retry": "Retry",
+    "deleteDialogBody": "Permanently delete your account and all associated data. This cannot be undone.",
+    "planLabel": "{{plan}}",
     "profileInformation": "Profile Information",
     "avatar": "Avatar",
     "avatarPlaceholder": "Enter avatar URL",
@@ -1469,7 +1482,7 @@
     },
     "create": {
       "title": "New prep plan",
-      "subtitle": "Paste the job description and pick your interview date",
+      "subtitle": "Pick a saved job or paste a new JD, then set your interview date",
       "submit": "Build my prep plan"
     },
     "form": {
@@ -1479,18 +1492,29 @@
       "tailoredCv": "Tailored",
       "jd": "Job description",
       "jdPlaceholder": "Paste the full job description here...",
+      "jdLoading": "Loading saved jobs…",
       "interviewDate": "Interview date",
       "capacity": "Daily prep time",
       "capacityMinutes": "{{minutes}} min / day"
     },
     "list": {
       "title": "Your prep plans",
+      "count": "{{count}} plans",
+      "newPlan": "New plan",
+      "open": "Open",
       "loading": "Loading plans...",
-      "empty": "No prep plans yet. Create one above.",
+      "emptyTitle": "No prep plans yet",
+      "empty": "Create a plan from a CV and job description.",
+      "error": "Couldn't load prep plans.",
+      "retry": "Retry",
       "readiness": "Readiness: {{score}}/100",
+      "deleteTitle": "Delete prep plan?",
       "deleteConfirm": "Delete this prep plan? This cannot be undone.",
       "deleteSuccess": "Prep plan deleted",
-      "deleteFailed": "Failed to delete prep plan"
+      "deleteFailed": "Failed to delete prep plan",
+      "createSuccess": "Prep plan created",
+      "createFailed": "Couldn't create prep plan",
+      "more": "More actions"
     },
     "jd": {
       "label": "Preparing for",
@@ -1502,7 +1526,9 @@
       "loading": "Loading prep plan...",
       "back": "Back to plans",
       "title": "Prep plan",
-      "interviewOn": "Interview on {{date}}"
+      "interviewOn": "Interview on {{date}}",
+      "error": "Couldn't load prep plan.",
+      "retry": "Retry"
     },
     "export": {
       "cheatSheet": "Download cheat sheet"
@@ -1572,6 +1598,7 @@
     "companyResearch": {
       "title": "Company research",
       "target": "Focus: {{company}}",
+      "focus": "Focus",
       "items": {
         "mission": "Mission, product, and target users",
         "product": "Recent product launches or tech stack",
@@ -1582,6 +1609,7 @@
     },
     "defense": {
       "title": "Project defense",
+      "empty": "No project defenses yet.",
       "architecture": "Architecture decision",
       "hardest": "Hardest problem",
       "outcome": "Outcome"
@@ -1596,6 +1624,7 @@
       "statusBuilding": "In progress"
     },
     "sections": {
+      "navLabel": "Prep sections",
       "overview": "Overview",
       "practice": "Practice",
       "prepare": "Stories & defense",
@@ -1689,6 +1718,815 @@
       "disabled": "Interview Prep is not available yet.",
       "planLimit": "Interview prep plan limit reached for your plan.",
       "exportProOnly": "Cheat sheet export requires Pro."
+    }
+  },
+  "shell": {
+    "home": "Home",
+    "account": "Account",
+    "profile": "Profile",
+    "openMenu": "Open menu",
+    "openCommandPalette": "Open command palette",
+    "searchJump": "Search or jump to…",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "signOut": "Sign out",
+    "signedOut": "Signed out",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar",
+    "errorTitle": "Something went wrong.",
+    "errorBody": "The app shell failed to load.",
+    "retry": "Retry",
+    "notifications": {
+      "aria": "Notifications",
+      "pageTitle": "Notifications",
+      "pageSubtitle": "{{count}} unread",
+      "empty": "No notifications yet.",
+      "emptyUnread": "No unread notifications.",
+      "emptyRead": "No read notifications.",
+      "markAll": "Mark all read",
+      "markRead": "Mark read",
+      "markUnread": "Mark unread",
+      "open": "Open",
+      "viewAll": "View all",
+      "justNow": "Just now",
+      "error": "Couldn't load notifications.",
+      "tabsLabel": "Notification filters",
+      "tabs": {
+        "all": "All",
+        "unread": "Unread",
+        "read": "Read"
+      },
+      "types": {
+        "application_tracked": "Application tracked",
+        "application_stage_changed": "Stage updated"
+      }
+    },
+    "nav": {
+      "today": "Today",
+      "jobs": "Jobs",
+      "cvs": "CVs",
+      "projects": "Projects",
+      "interviewPrep": "Interview Prep",
+      "analytics": "Analytics",
+      "settings": "Settings"
+    },
+    "quickAdd": {
+      "new": "New",
+      "newJob": "New job",
+      "newCv": "New CV",
+      "newProject": "New project",
+      "jobTitle": "Add job",
+      "jobBody": "Job creation opens in the Jobs screen next.",
+      "jobPrimary": "Go to Jobs",
+      "cvTitle": "Add CV",
+      "cvBody": "CV creation opens in the CVs screen next.",
+      "cvPrimary": "Go to CVs",
+      "projectTitle": "Add project",
+      "projectBody": "Project creation opens in the Projects screen next.",
+      "projectPrimary": "Go to Projects"
+    },
+    "breadcrumb": {
+      "edit": "Edit",
+      "create": "Create",
+      "compare": "Compare",
+      "jobTailor": "Job Tailor",
+      "interviewPrep": "Interview Prep",
+      "prepPlan": "Plan",
+      "cvEdit": "Edit CV",
+      "cvView": "Detail"
+    }
+  },
+  "commandPalette": {
+    "ariaLabel": "Command palette",
+    "placeholder": "Search jobs, CVs, projects…",
+    "error": "Couldn't load results.",
+    "retry": "Retry",
+    "noResults": "No results.",
+    "groups": {
+      "navigation": "Navigation",
+      "create": "Create",
+      "theme": "Theme",
+      "jobs": "Jobs",
+      "cvs": "CVs",
+      "projects": "Projects"
+    },
+    "nav": {
+      "interviewPrep": "Interview Prep"
+    },
+    "create": {
+      "newJob": "New job",
+      "newCv": "New CV",
+      "newProject": "New project",
+      "newPrep": "New prep plan"
+    },
+    "theme": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "toast": "Theme: {{label}}"
+    },
+    "tailoredRow": "{{name}} · Tailored",
+    "version": "Version {{version}}"
+  },
+  "today": {
+    "error": "Couldn't load Today.",
+    "retry": "Retry",
+    "viewAnalytics": "View analytics",
+    "kpi": {
+      "cvs": "CVs",
+      "projects": "Projects",
+      "tailored": "Tailored"
+    },
+    "hero": {
+      "uploadCv": {
+        "title": "Add your first CV",
+        "body": "Upload a CV to unlock tailoring and projects.",
+        "cta": "Upload CV"
+      },
+      "addProject": {
+        "title": "Add a project",
+        "body": "Projects keep your experience ready to drop into CVs.",
+        "cta": "Add project"
+      },
+      "tailor": {
+        "title": "Tailor a CV",
+        "body": "Match a CV to a job description.",
+        "cta": "Open Job Tailor"
+      },
+      "continue": {
+        "title": "Continue job tailor",
+        "body": "Pick up where you left off on a tailored version.",
+        "cta": "Open Job Tailor"
+      }
+    },
+    "timeline": {
+      "heading": "Today",
+      "empty": "Nothing scheduled for today.",
+      "cvUpdated": "Updated CV · {{name}}",
+      "projectAdded": "Added project · {{name}}",
+      "cvTailored": "Tailored CV · {{name}}"
+    },
+    "appliedWeek": {
+      "heading": "Applied this week",
+      "emptyTitle": "No applications this week",
+      "emptyBody": "Tailor a CV to track it here.",
+      "emptyCta": "Open Job Tailor",
+      "row": "{{name}} · Tailored"
+    },
+    "empty": {
+      "title": "Get started",
+      "body": "Upload a CV to begin.",
+      "cta": "Upload CV"
+    }
+  },
+  "jobs": {
+    "title": "Jobs",
+    "count": "{{count}} jobs",
+    "jdCount": "{{count}} job descriptions",
+    "addJob": "Add job",
+    "error": "Couldn't load jobs.",
+    "retry": "Retry",
+    "modeLabel": "Jobs views",
+    "mode": {
+      "jd": "Jobs",
+      "activity": "Activity"
+    },
+    "jdSearchPlaceholder": "Search title or company…",
+    "jdColumns": {
+      "job": "Job",
+      "company": "Company",
+      "stage": "Stage",
+      "updated": "Updated",
+      "tailored": "Tailored",
+      "analyses": "Analyses",
+      "letters": "Letters"
+    },
+    "application": {
+      "title": "Application",
+      "track": "Track application",
+      "stage": "Stage",
+      "none": "—",
+      "cvOptional": "CV (optional)",
+      "cvNone": "No CV",
+      "stages": {
+        "applied": "Applied",
+        "screening": "Screening",
+        "interview": "Interview",
+        "offer": "Offer",
+        "closed": "Closed"
+      }
+    },
+    "jdRow": {
+      "view": "View job"
+    },
+    "jdDetail": {
+      "tailored": "Tailored CVs ({{count}})",
+      "analyses": "Analyses ({{count}})",
+      "letters": "Cover letters ({{count}})",
+      "empty": "None yet.",
+      "openCv": "Open CV"
+    },
+    "addDrawer": {
+      "title": "Add job",
+      "titleField": "Job title",
+      "titlePlaceholder": "e.g. Frontend engineer",
+      "company": "Company",
+      "companyPlaceholder": "e.g. Acme",
+      "location": "Location",
+      "locationPlaceholder": "e.g. Remote",
+      "description": "Job description",
+      "descriptionPlaceholder": "Paste the full JD…",
+      "save": "Save and open Tailor"
+    },
+    "views": {
+      "all": "All",
+      "tailor": "Tailored",
+      "analyze": "Analyzed",
+      "cover-letter": "Cover letters"
+    },
+    "filter": {
+      "trigger": "Filters",
+      "searchPlaceholder": "Search job, company, or CV…",
+      "actionsHeading": "Actions",
+      "analyze": "Analyze",
+      "coverLetter": "Cover letter",
+      "tailored": "Tailored",
+      "clear": "Clear filters"
+    },
+    "columns": {
+      "date": "Date",
+      "action": "Action",
+      "job": "Job",
+      "cv": "CV",
+      "result": "Result",
+      "actions": "Actions"
+    },
+    "action": {
+      "analyze": "Analyze",
+      "cover-letter": "Cover letter",
+      "tailor": "Tailored"
+    },
+    "result": {
+      "score": "Score {{score}}%",
+      "letterReady": "Letter ready",
+      "cvReady": "CV ready"
+    },
+    "row": {
+      "openTailor": "Open in Job Tailor",
+      "viewJd": "View job description",
+      "viewAnalysis": "View analysis",
+      "viewCoverLetter": "View cover letter",
+      "openTailoredCv": "Open tailored CV",
+      "copyLink": "Copy link",
+      "more": "More actions"
+    },
+    "bulk": {
+      "selected": "{{n}} selected",
+      "copyLinks": "Copy links",
+      "clear": "Clear"
+    },
+    "addDialog": {
+      "title": "Add job",
+      "body": "Job Tailor opens next — paste a JD and tailor or analyze a CV.",
+      "primary": "Open Job Tailor"
+    },
+    "empty": {
+      "title": "No jobs yet",
+      "body": "Add a job description to tailor or analyze a CV.",
+      "cta": "Add job"
+    },
+    "filterEmpty": {
+      "title": "No jobs match filters.",
+      "clear": "Clear filters"
+    },
+    "toast": {
+      "linkCopied": "Link copied",
+      "linksCopied": "Links copied",
+      "copyFailed": "Couldn't copy",
+      "jdCreated": "Job saved",
+      "jdCreateFailed": "Couldn't save job",
+      "applicationTracked": "Tracking {{title}} as Applied",
+      "applicationTrackFailed": "Couldn't track application for {{title}}",
+      "stageUpdated": "{{title}} moved to {{stage}}",
+      "stageUpdateFailed": "Couldn't update stage for {{title}}"
+    },
+    "detail": {
+      "jd": "Job description",
+      "analysis": "Compatibility analysis",
+      "coverLetter": "Cover letter",
+      "close": "Close",
+      "matched": "Matched skills",
+      "missing": "Missing skills",
+      "score": "Score {{score}}%"
+    }
+  },
+  "cvs": {
+    "title": "CVs",
+    "count": "{{count}} CVs",
+    "upload": "Upload CV",
+    "error": "Couldn't load CVs.",
+    "retry": "Retry",
+    "views": {
+      "all": "All",
+      "original": "Original",
+      "tailored": "Tailored"
+    },
+    "searchPlaceholder": "Search CVs…",
+    "sort": {
+      "label": "Sort",
+      "updatedAt": "Updated",
+      "createdAt": "Created",
+      "originalFileName": "Name",
+      "asc": "Ascending",
+      "desc": "Descending"
+    },
+    "card": {
+      "version": "v{{version}}",
+      "usageTailored": "{{count}} tailored",
+      "usageExports": "{{count}} exports",
+      "statusOriginal": "Original",
+      "statusTailored": "Tailored",
+      "open": "Open",
+      "more": "More actions"
+    },
+    "menu": {
+      "edit": "Edit",
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "exportPdf": "Export PDF",
+      "delete": "Delete",
+      "tailor": "Tailor"
+    },
+    "empty": {
+      "title": "No CVs yet",
+      "body": "Upload a CV to get started.",
+      "cta": "Upload CV"
+    },
+    "filterEmpty": {
+      "title": "No CVs match.",
+      "clear": "Clear filters"
+    },
+    "uploadDialog": {
+      "title": "Upload CV"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{totalPages}}"
+    }
+  },
+  "projectsGrid": {
+    "title": "Projects",
+    "count": "{{count}} projects",
+    "add": "Add project",
+    "searchPlaceholder": "Search projects…",
+    "error": "Couldn't load projects.",
+    "retry": "Retry",
+    "linked": "{{count}} CVs",
+    "notLinked": "Not linked",
+    "techOverflow": "+{{count}}",
+    "noTech": "No tech tags",
+    "edit": "Edit",
+    "more": "More actions",
+    "demo": "Demo",
+    "github": "GitHub",
+    "manageCvs": "Manage CVs",
+    "delete": "Delete",
+    "empty": {
+      "title": "No projects yet",
+      "body": "Add a project to reuse across CVs.",
+      "cta": "Add project"
+    },
+    "filterEmpty": {
+      "title": "No projects match.",
+      "clear": "Clear search"
+    },
+    "sheet": {
+      "addTitle": "Add project",
+      "editTitle": "Edit project",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "e.g. Resumate",
+      "role": "Role",
+      "rolePlaceholder": "e.g. Full-stack engineer",
+      "techStack": "Tech stack",
+      "techPlaceholder": "Add technology",
+      "addTech": "Add",
+      "description": "Description",
+      "descriptionPlaceholder": "What you built and why…",
+      "results": "Results",
+      "resultsPlaceholder": "Impact, metrics, outcomes…",
+      "demoLink": "Demo link",
+      "demoLinkPlaceholder": "https://…",
+      "githubLink": "GitHub link",
+      "githubLinkPlaceholder": "https://github.com/…",
+      "imageUrl": "Image URL",
+      "imageUrlPlaceholder": "https://…",
+      "linkedCvs": "Linked CVs",
+      "linkedHint": "Attach this project to one or more CVs.",
+      "linkedSearch": "Search CVs…",
+      "linkedSelected": "{{count}} selected",
+      "linkedEmpty": "No CVs available.",
+      "linkedEmptySearch": "No CVs match.",
+      "linkedOpen": "Open CV"
+    },
+    "deleteDialog": {
+      "title": "Delete project?",
+      "body": "This cannot be undone.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "toast": {
+      "saved": "Project saved",
+      "deleted": "Project deleted",
+      "saveFailed": "Couldn't save",
+      "deleteFailed": "Couldn't delete",
+      "cvsUpdated": "CVs updated"
+    }
+  },
+  "workspace": {
+    "title": "Job Tailor",
+    "next": "Next",
+    "historyLink": "View jobs history",
+    "autoSelected": "Auto-selected",
+    "steps": {
+      "selectCv": "Select CV",
+      "jobDescription": "Paste JD",
+      "analyze": "Analyze match",
+      "tailor": "Tailor CV",
+      "coverLetter": "Cover letter"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "cv": "CV",
+      "results": "Results"
+    },
+    "overview": {
+      "jdLabel": "Job description",
+      "jdPlaceholder": "Paste the job description…",
+      "jdModeLabel": "Job description source",
+      "jdMode": {
+        "existing": "Select existing",
+        "new": "New job"
+      },
+      "jdSearch": "Search saved jobs…",
+      "jdSelectLabel": "Saved jobs",
+      "jdEmpty": "No saved jobs. Create one under New job.",
+      "newTitle": "Job title",
+      "newTitlePlaceholder": "e.g. Frontend engineer",
+      "newCompany": "Company",
+      "newCompanyPlaceholder": "e.g. Acme",
+      "saveJd": "Save job",
+      "analyze": "Analyze",
+      "tailor": "Tailor CV",
+      "coverLetter": "Cover letter",
+      "generateNewHeading": "Generate new (skip reuse)",
+      "showFields": "Extra fields",
+      "hideFields": "Hide fields",
+      "generateNewAnalyze": "Generate new analysis",
+      "generateNewCover": "Generate new cover letter"
+    },
+    "cvPanel": {
+      "search": "Search CVs…",
+      "tailoredOnly": "Tailored only",
+      "filterEmpty": "No CVs match.",
+      "clearSearch": "Clear search",
+      "statusTailored": "Tailored",
+      "statusOriginal": "Original"
+    },
+    "results": {
+      "empty": "No results yet. Run Tailor, Analyze, or Cover letter from Overview.",
+      "openAnalysis": "Open analysis",
+      "openCoverLetter": "Open cover letter",
+      "sessionNotes": "Session notes",
+      "tableCaption": "Session summary",
+      "colItem": "Item",
+      "colValue": "Detail",
+      "colAction": "Action",
+      "rowCv": "CV",
+      "rowJob": "Job",
+      "rowAnalysis": "Analysis",
+      "rowTailor": "Tailored CV",
+      "rowCover": "Cover letter",
+      "rowNote": "Note",
+      "statusDone": "Done",
+      "statusMissing": "-",
+      "pastedJd": "Pasted JD",
+      "score": "Score {{score}}"
+    },
+    "rail": {
+      "uploadCv": {
+        "title": "Upload CV",
+        "body": "Add a CV to tailor.",
+        "cta": "Upload CV"
+      },
+      "selectCv": {
+        "title": "Select CV",
+        "body": "Choose a CV for this job.",
+        "cta": "Open CV tab"
+      },
+      "pasteJd": {
+        "title": "Paste JD",
+        "body": "Paste a job description to continue.",
+        "cta": "Go to Overview"
+      },
+      "tailor": {
+        "title": "Tailor CV",
+        "body": "Match your CV to this job.",
+        "cta": "Tailor CV"
+      },
+      "analyze": {
+        "title": "Analyze",
+        "body": "Check compatibility with this job.",
+        "cta": "Analyze"
+      },
+      "coverLetter": {
+        "title": "Cover letter",
+        "body": "Generate a cover letter.",
+        "cta": "Cover letter"
+      },
+      "done": {
+        "title": "Done",
+        "body": "Results are ready.",
+        "cta": "Open Results"
+      },
+      "quickLog": "Quick log"
+    },
+    "quickLog": {
+      "title": "Quick log",
+      "hint": "Saved on this device for this CV and job text.",
+      "placeholder": "Note",
+      "save": "Save",
+      "cancel": "Cancel",
+      "needSession": "Select a CV and paste a job description first."
+    },
+    "empty": {
+      "title": "No CVs yet",
+      "body": "Upload a CV to use Job Tailor.",
+      "cta": "Upload CV"
+    },
+    "error": "Couldn't load CVs.",
+    "retry": "Retry",
+    "processing": {
+      "tailor": "Tailoring CV…",
+      "analyze": "Analyzing match…",
+      "coverLetter": "Generating cover letter…",
+      "hint": "You can keep working.",
+      "dismiss": "Dismiss"
+    },
+    "drawers": {
+      "analysisTitle": "Compatibility analysis",
+      "coverTitle": "Cover letter",
+      "coverHint": "Review and copy the generated letter.",
+      "close": "Close",
+      "copy": "Copy",
+      "copied": "Copied"
+    }
+  },
+  "cvEdit": {
+    "title": "Edit CV",
+    "description": "Edit parsed fields for this CV version.",
+    "preview": "Preview",
+    "unsaved": "Unsaved",
+    "sectionsNav": "Sections",
+    "footer": {
+      "hint": "Changes save to this CV version."
+    },
+    "error": "Couldn't load CV.",
+    "retry": "Retry",
+    "backToCvs": "Back to CVs",
+    "empty": {
+      "title": "No editable data on this CV.",
+      "body": "This CV has no parsed fields to edit.",
+      "cta": "Open CV"
+    },
+    "toast": {
+      "saved": "CV updated.",
+      "saveFailed": "Couldn't save CV."
+    },
+    "discard": {
+      "title": "Discard changes?",
+      "body": "Unsaved edits will be lost.",
+      "confirm": "Discard",
+      "keep": "Keep editing"
+    },
+    "sections": {
+      "contact": "Contact",
+      "summary": "Summary",
+      "experience": "Experience",
+      "education": "Education",
+      "skills": "Skills",
+      "projects": "Projects",
+      "certifications": "Certifications",
+      "awards": "Awards",
+      "publications": "Publications",
+      "volunteer": "Volunteer",
+      "languages": "Languages",
+      "dateOfBirth": "Date of birth",
+      "customSections": "Custom sections"
+    },
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "website": "Website",
+      "location": "Location",
+      "title": "Title",
+      "company": "Company",
+      "description": "Description",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "degree": "Degree",
+      "school": "School",
+      "institution": "Institution",
+      "technical": "Technical",
+      "soft": "Soft skills",
+      "url": "URL",
+      "issuer": "Issuer",
+      "date": "Date"
+    },
+    "editor": {
+      "fieldCount": "{{n}} fields",
+      "add": "Add",
+      "addItem": "Add {{label}}",
+      "addFieldFor": "Add field for {{name}}",
+      "addContactField": "Add contact field",
+      "remove": "Remove",
+      "removeField": "Remove field",
+      "removeFieldTitle": "Remove field \"{{name}}\"?",
+      "removeFieldBody": "This field will be removed from the form.",
+      "removeAll": "Remove all",
+      "removeAllTitle": "Remove all {{name}}?",
+      "removeAllBody": "All items in this section will be removed.",
+      "placeholder": "Enter {{label}}…",
+      "fieldNamePlaceholder": "Field name (e.g. name, description)",
+      "noFields": "No fields yet. Add the first field.",
+      "structureHint": "New items reuse the structure of the first item."
+    }
+  },
+  "cvView": {
+    "title": "CV",
+    "edit": "Edit",
+    "tailor": "Tailor",
+    "export": "Export",
+    "rename": "Rename",
+    "more": "More actions",
+    "duplicate": "Duplicate",
+    "viewJobDescription": "View job description",
+    "matchingAnalysis": "Matching analysis",
+    "coverLetter": "Cover letter",
+    "exportCustomPdf": "Custom PDF",
+    "exportPdf": "PDF",
+    "exportWord": "Word",
+    "exportAts": "ATS",
+    "error": "Couldn't load CV.",
+    "retry": "Retry",
+    "backToCvs": "Back to CVs",
+    "badge": {
+      "original": "Original",
+      "tailored": "Tailored"
+    },
+    "rail": {
+      "actions": "Actions",
+      "relationships": "Relationships",
+      "details": "Details",
+      "export": "Export"
+    },
+    "relationships": {
+      "original": "Original CV",
+      "originalHint": "This CV was created from an original.",
+      "tailored": "Tailored CVs",
+      "empty": "No linked CVs.",
+      "open": "Open"
+    },
+    "meta": {
+      "created": "Created",
+      "updated": "Updated",
+      "version": "Version"
+    },
+    "empty": {
+      "title": "No preview available.",
+      "body": "This CV has no parsed content to show.",
+      "cta": "Edit CV"
+    },
+    "delete": {
+      "title": "Delete this CV?",
+      "body": "This cannot be undone.",
+      "confirm": "Delete"
+    },
+    "jobDrawer": {
+      "title": "Job description",
+      "emptyHint": "No job linked to this CV.",
+      "emptyBody": "Associate a job when you tailor this CV to see the description here."
+    },
+    "toast": {
+      "exported": "Export ready.",
+      "exportFailed": "Couldn't export CV.",
+      "deleteFailed": "Couldn't delete CV.",
+      "duplicateFailed": "Couldn't duplicate CV."
+    }
+  },
+  "analyticsDash": {
+    "title": "Analytics",
+    "exportCsv": "Export CSV",
+    "error": "Couldn't load analytics.",
+    "errorCached": "Showing last loaded data.",
+    "retry": "Retry",
+    "range": {
+      "d30": "Last 30 days",
+      "d90": "Last 90 days",
+      "d180": "6 months",
+      "d365": "1 year",
+      "all": "All time"
+    },
+    "kpi": {
+      "applicationsSent": "Applications sent",
+      "responseRate": "Response rate",
+      "interviewRate": "Interview rate",
+      "offerRate": "Offer rate"
+    },
+    "delta": {
+      "up": "↑ {{n}}% vs previous period",
+      "down": "↓ {{n}}% vs previous period",
+      "flat": "No change vs previous period",
+      "na": "—"
+    },
+    "funnel": {
+      "title": "Application funnel",
+      "count": "Count",
+      "conversion": "{{pct}}% of previous"
+    },
+    "stages": {
+      "applied": "Applied",
+      "screening": "Screening",
+      "interview": "Interview",
+      "offer": "Offer",
+      "closed": "Closed"
+    },
+    "cvTable": {
+      "title": "CV performance",
+      "cv": "CV",
+      "applications": "Applications",
+      "responses": "Responses",
+      "responseRate": "Response rate",
+      "best": "Best",
+      "mobileMeta": "{{apps}} apps · {{responses}} responses · {{rate}}%"
+    },
+    "responseTime": {
+      "avg": "Average time to first response: {{n}} days",
+      "sampleHint": "Based on applications with a recorded first response in this range."
+    },
+    "velocity": {
+      "avg": "{{n}} applications/week on average",
+      "week": "Applications"
+    },
+    "empty": {
+      "title": "No tracked applications yet.",
+      "body": "This page measures application outcomes (applied → offer), not Job Tailor activity, projects, or interview prep.",
+      "cta": "Open Jobs"
+    },
+    "insufficient": {
+      "title": "Apply to 5+ jobs to unlock CV performance and response timing.",
+      "progress": "{{n}} / {{target}}"
+    },
+    "toast": {
+      "exported": "CSV ready.",
+      "exportFailed": "Couldn't export CSV."
+    }
+  },
+  "analysis": {
+    "title": "Matching analysis",
+    "close": "Close",
+    "empty": "No analysis yet.",
+    "score": {
+      "value": "{{score}}%",
+      "compatibility": "Compatibility",
+      "band": {
+        "low": "Low match",
+        "fair": "Fair match",
+        "strong": "Strong match"
+      }
+    },
+    "sections": {
+      "strengths": "Strengths",
+      "matchedSkills": "Matched skills",
+      "missingSkills": "Missing skills",
+      "relevantExperience": "Relevant experience",
+      "missingRequirements": "Missing requirements",
+      "suggestions": "Suggestions"
+    },
+    "cta": {
+      "openTailor": "Open in Job Tailor",
+      "tailorCv": "Tailor CV",
+      "tailor": "Tailor"
     }
   }
 }

@@ -1,12 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+// Data contract (READ-ONLY): interviewPrepApi.resolveJd from lib/interview-prep;
+// saveInterviewPrepPrefill from lib/interview-prep-onboarding.
+
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Link2, Loader2 } from "lucide-react";
+import { Link2 } from "lucide-react";
 import { interviewPrepApi } from "@/lib/interview-prep";
 import { isInterviewPrepEnabled } from "@/lib/feature-flags";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { saveInterviewPrepPrefill } from "@/lib/interview-prep-onboarding";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 
 const URL_PATTERN = /^https?:\/\//i;
 
@@ -42,27 +47,37 @@ export default function JdPasteBar() {
   };
 
   return (
-    <div className="sticky top-0 z-20 bg-white border-b border-gray-200 px-4 py-2 lg:px-8">
-      <form onSubmit={handleSubmit} className="max-w-4xl mx-auto flex gap-2">
+    <div className="sticky top-0 z-20 border-b border-border bg-card px-4 py-2 lg:px-8">
+      <form
+        onSubmit={handleSubmit}
+        className="mx-auto flex max-w-4xl gap-2"
+      >
         <div className="relative flex-1">
-          <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-main" />
-          <input
+          <Link2
+            className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
             type="text"
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder={t("interviewPrep.p2.jdBar.placeholder")}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue"
+            className="pl-9"
           />
         </div>
-        <button
+        <Button
           type="submit"
           disabled={loading || !value.trim()}
-          className="px-4 py-2 text-sm font-medium rounded-lg bg-blue text-white disabled:opacity-50 flex items-center gap-2">
-          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          loading={loading}
+        >
           {t("interviewPrep.p2.jdBar.cta")}
-        </button>
+        </Button>
       </form>
-      {error && <p className="max-w-4xl mx-auto text-xs text-red-600 mt-1">{error}</p>}
+      {error ? (
+        <p className="mx-auto mt-1 max-w-4xl text-caption text-destructive">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

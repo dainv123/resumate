@@ -1,7 +1,11 @@
 "use client";
 
-import React from "react";
+import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
+
+const inputClassName =
+  "flex h-9 w-full rounded-sm border border-input bg-background px-3 py-1 text-body text-foreground shadow-none transition-colors file:border-0 file:bg-transparent file:text-body file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
 
 export interface InputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -12,7 +16,7 @@ export interface InputProps
   rightIcon?: React.ReactNode;
 }
 
-export const Input = React.forwardRef<HTMLInputElement, InputProps>(
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
   (
     {
       className,
@@ -22,62 +26,59 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       helperText,
       leftIcon,
       rightIcon,
+      id,
       ...props
     },
     ref
   ) => {
+    const inputId = id ?? props.name;
+    const control = (
+      <div className="relative w-full">
+        {leftIcon ? (
+          <div className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+            {leftIcon}
+          </div>
+        ) : null}
+        <input
+          type={type}
+          id={inputId}
+          className={cn(
+            inputClassName,
+            leftIcon && "pl-10",
+            rightIcon && "pr-10",
+            error && "border-destructive focus-visible:ring-destructive",
+            className
+          )}
+          ref={ref}
+          aria-invalid={error ? true : undefined}
+          {...props}
+        />
+        {rightIcon ? (
+          <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+            {rightIcon}
+          </div>
+        ) : null}
+      </div>
+    );
+
+    if (!label && !error && !helperText) {
+      return control;
+    }
+
     return (
       <div className="w-full space-y-2">
-        {label && (
-          <label className="block text-sm font-medium text-gray-700">
-            {label}
-            {props.required && (
-              <span className="text-red-500 dark:text-red-400 ml-1">*</span>
-            )}
-          </label>
-        )}
-        <div className="relative">
-          {leftIcon && (
-            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
-              {leftIcon}
-            </div>
-          )}
-          <input
-            type={type}
-            className={cn(
-              // "block w-full px-3 py-2.5 border border-gray-300 rounded-lg shadow-sm",
-              // "text-sm text-gray-900 placeholder-gray-400",
-              // "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500",
-              // "disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed",
-              // "transition-colors",
-              "input-base",
-              leftIcon && "pl-10",
-              rightIcon && "pr-10",
-              error && "border-red-300 focus:ring-red-500 focus:border-red-500",
-              className
-            )}
-            ref={ref}
-            {...props}
-          />
-          {rightIcon && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500">
-              {rightIcon}
-            </div>
-          )}
-        </div>
-        {error && (
-          <p className="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
-        )}
-        {helperText && !error && (
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {helperText}
-          </p>
-        )}
+        {label ? <Label htmlFor={inputId}>{label}</Label> : null}
+        {control}
+        {error ? (
+          <p className="text-body-sm text-destructive">{error}</p>
+        ) : null}
+        {helperText && !error ? (
+          <p className="text-body-sm text-muted-foreground">{helperText}</p>
+        ) : null}
       </div>
     );
   }
 );
-
 Input.displayName = "Input";
 
 export interface TextareaProps
@@ -87,45 +88,42 @@ export interface TextareaProps
   helperText?: string;
 }
 
-export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, label, error, helperText, ...props }, ref) => {
+const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
+  ({ className, label, error, helperText, id, ...props }, ref) => {
+    const areaId = id ?? props.name;
+    const control = (
+      <textarea
+        id={areaId}
+        className={cn(
+          "flex min-h-[5.5rem] w-full rounded-sm border border-input bg-background px-3 py-2 text-body text-foreground shadow-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+          error && "border-destructive focus-visible:ring-destructive",
+          className
+        )}
+        ref={ref}
+        aria-invalid={error ? true : undefined}
+        {...props}
+      />
+    );
+
+    if (!label && !error && !helperText) {
+      return control;
+    }
+
     return (
       <div className="w-full space-y-2">
-        {label && (
-          <label className="block text-sm font-medium text-gray-700">
-            {label}
-            {props.required && (
-              <span className="text-red-500 dark:text-red-400 ml-1">*</span>
-            )}
-          </label>
-        )}
-        <textarea
-          className={cn(
-            // "block w-full px-3 py-2.5 border border-gray-300 rounded-lg shadow-sm",
-            // "text-sm text-gray-900 placeholder-gray-400",
-            // "focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500",
-            // "disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed",
-            // "transition-colors resize-none",
-            "textarea-base",
-            error && "border-red-300 focus:ring-red-500 focus:border-red-500",
-            className
-          )}
-          ref={ref}
-          {...props}
-        />
-        {error && (
-          <p className="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>
-        )}
-        {helperText && !error && (
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {helperText}
-          </p>
-        )}
+        {label ? <Label htmlFor={areaId}>{label}</Label> : null}
+        {control}
+        {error ? (
+          <p className="text-body-sm text-destructive">{error}</p>
+        ) : null}
+        {helperText && !error ? (
+          <p className="text-body-sm text-muted-foreground">{helperText}</p>
+        ) : null}
       </div>
     );
   }
 );
-
 Textarea.displayName = "Textarea";
 
+export { Input, Textarea, inputClassName };
 export default Input;

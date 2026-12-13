@@ -1,14 +1,51 @@
-import { Controller, Get, Post, Body, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Header,
+  Post,
+  Body,
+  Query,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import type { Response } from 'express';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { GetUser } from '../../common/decorators/get-user.decorator';
 import { AnalyticsService } from './analytics.service';
+import { ApplicationsAnalyticsService } from './applications-analytics.service';
 import { TrackActivity } from '../../common/decorators/track-activity.decorator';
 import { ActivityType } from '../../common/enums/activity-type.enum';
 
 @Controller('analytics')
 @UseGuards(JwtAuthGuard)
 export class AnalyticsController {
-  constructor(private analyticsService: AnalyticsService) {}
+  constructor(
+    private analyticsService: AnalyticsService,
+    private applicationsAnalytics: ApplicationsAnalyticsService,
+  ) {}
+
+  @Get('applications/summary')
+  getApplicationsSummary(
+    @GetUser('id') userId: string,
+    @Query('range') range?: string,
+  ) {
+    return this.applicationsAnalytics.getSummary(userId, range);
+  }
+
+  @Get('applications/export.csv')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  async exportApplicationsCsv(
+    @GetUser('id') userId: string,
+    @Query('range') range: string | undefined,
+    @Res() res: Response,
+  ) {
+    const csv = await this.applicationsAnalytics.exportCsv(userId, range);
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename="job-applications.csv"',
+    );
+    res.send(csv);
+  }
 
   @Get('stats')
   @TrackActivity(ActivityType.ANALYTICS_VIEWED, {

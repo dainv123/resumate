@@ -287,9 +287,22 @@
     "title": "Cài đặt",
     "subtitle": "Quản lý cài đặt tài khoản và tùy chọn của bạn",
     "profile": "Hồ sơ",
+    "preferences": "Tùy chọn",
     "language": "Ngôn ngữ",
-    "planAndUsage": "Gói & Sử dụng",
+    "planAndUsage": "Gói & sử dụng",
     "privacy": "Quyền riêng tư",
+    "theme": "Giao diện",
+    "themeLight": "Sáng",
+    "themeDark": "Tối",
+    "themeSystem": "Hệ thống",
+    "density": "Mật độ",
+    "densityComfortable": "Thoải mái",
+    "densityCompact": "Gọn",
+    "densityHint": "Gọn rút ngắn hàng danh sách và bảng.",
+    "usageError": "Không tải được mức sử dụng.",
+    "retry": "Thử lại",
+    "deleteDialogBody": "Xóa vĩnh viễn tài khoản và toàn bộ dữ liệu liên quan. Không thể hoàn tác.",
+    "planLabel": "{{plan}}",
     "profileInformation": "Thông tin hồ sơ",
     "avatar": "Ảnh đại diện",
     "avatarPlaceholder": "Nhập URL ảnh đại diện",
@@ -1505,7 +1518,7 @@
     },
     "create": {
       "title": "Tạo plan mới",
-      "subtitle": "Dán job description và chọn ngày phỏng vấn",
+      "subtitle": "Chọn việc đã lưu hoặc dán JD mới, rồi chọn ngày phỏng vấn",
       "submit": "Tạo lộ trình"
     },
     "form": {
@@ -1515,18 +1528,29 @@
       "tailoredCv": "Đã tùy chỉnh",
       "jd": "Job description",
       "jdPlaceholder": "Dán JD đầy đủ vào đây...",
+      "jdLoading": "Đang tải việc đã lưu…",
       "interviewDate": "Ngày phỏng vấn",
       "capacity": "Thời gian ôn mỗi ngày",
       "capacityMinutes": "{{minutes}} phút / ngày"
     },
     "list": {
       "title": "Các plan của bạn",
+      "count": "{{count}} plan",
+      "newPlan": "Tạo plan",
+      "open": "Mở",
       "loading": "Đang tải...",
-      "empty": "Chưa có plan. Tạo plan ở trên.",
+      "emptyTitle": "Chưa có plan",
+      "empty": "Tạo plan từ CV và mô tả việc làm.",
+      "error": "Không tải được danh sách plan.",
+      "retry": "Thử lại",
       "readiness": "Readiness: {{score}}/100",
+      "deleteTitle": "Xóa plan?",
       "deleteConfirm": "Xóa plan này? Hành động không thể hoàn tác.",
       "deleteSuccess": "Đã xóa plan",
-      "deleteFailed": "Xóa plan thất bại"
+      "deleteFailed": "Xóa plan thất bại",
+      "createSuccess": "Đã tạo plan",
+      "createFailed": "Không tạo được plan",
+      "more": "Thêm thao tác"
     },
     "jd": {
       "label": "Đang prep cho",
@@ -1538,7 +1562,9 @@
       "loading": "Đang tải plan...",
       "back": "Quay lại danh sách",
       "title": "Lộ trình phỏng vấn",
-      "interviewOn": "Phỏng vấn ngày {{date}}"
+      "interviewOn": "Phỏng vấn ngày {{date}}",
+      "error": "Không tải được plan.",
+      "retry": "Thử lại"
     },
     "export": {
       "cheatSheet": "Tải cheat sheet"
@@ -1608,6 +1634,7 @@
     "companyResearch": {
       "title": "Nghiên cứu công ty",
       "target": "Tập trung: {{company}}",
+      "focus": "Tập trung",
       "items": {
         "mission": "Sứ mệnh, sản phẩm và người dùng mục tiêu",
         "product": "Sản phẩm mới hoặc tech stack",
@@ -1618,6 +1645,7 @@
     },
     "defense": {
       "title": "Project defense",
+      "empty": "Chưa có project defense.",
       "architecture": "Quyết định kiến trúc",
       "hardest": "Vấn đề khó nhất",
       "outcome": "Kết quả"
@@ -1632,6 +1660,7 @@
       "statusBuilding": "Đang build"
     },
     "sections": {
+      "navLabel": "Phần prep",
       "overview": "Tổng quan",
       "practice": "Luyện tập",
       "prepare": "STAR & defense",
@@ -1725,6 +1754,815 @@
       "disabled": "Interview Prep chưa được bật.",
       "planLimit": "Đã hết lượt tạo plan trong tháng.",
       "exportProOnly": "Export cheat sheet cần gói Pro."
+    }
+  },
+  "shell": {
+    "home": "Trang chủ",
+    "account": "Tài khoản",
+    "profile": "Hồ sơ",
+    "openMenu": "Mở menu",
+    "openCommandPalette": "Mở bảng lệnh",
+    "searchJump": "Tìm hoặc chuyển tới…",
+    "theme": "Giao diện",
+    "themeLight": "Sáng",
+    "themeDark": "Tối",
+    "themeSystem": "Theo hệ thống",
+    "signOut": "Đăng xuất",
+    "signedOut": "Đã đăng xuất",
+    "expandSidebar": "Mở rộng thanh bên",
+    "collapseSidebar": "Thu gọn thanh bên",
+    "errorTitle": "Đã xảy ra lỗi.",
+    "errorBody": "Không tải được khung ứng dụng.",
+    "retry": "Thử lại",
+    "notifications": {
+      "aria": "Thông báo",
+      "pageTitle": "Thông báo",
+      "pageSubtitle": "{{count}} chưa đọc",
+      "empty": "Chưa có thông báo.",
+      "emptyUnread": "Không có thông báo chưa đọc.",
+      "emptyRead": "Không có thông báo đã đọc.",
+      "markAll": "Đánh dấu đã đọc hết",
+      "markRead": "Đánh dấu đã đọc",
+      "markUnread": "Đánh dấu chưa đọc",
+      "open": "Mở",
+      "viewAll": "Xem tất cả",
+      "justNow": "Vừa xong",
+      "error": "Không tải được thông báo.",
+      "tabsLabel": "Bộ lọc thông báo",
+      "tabs": {
+        "all": "Tất cả",
+        "unread": "Chưa đọc",
+        "read": "Đã đọc"
+      },
+      "types": {
+        "application_tracked": "Đã theo dõi đơn",
+        "application_stage_changed": "Đã cập nhật giai đoạn"
+      }
+    },
+    "nav": {
+      "today": "Hôm nay",
+      "jobs": "Việc làm",
+      "cvs": "CV",
+      "projects": "Dự án",
+      "interviewPrep": "Luyện phỏng vấn",
+      "analytics": "Phân tích",
+      "settings": "Cài đặt"
+    },
+    "quickAdd": {
+      "new": "Tạo mới",
+      "newJob": "Việc mới",
+      "newCv": "CV mới",
+      "newProject": "Dự án mới",
+      "jobTitle": "Thêm việc",
+      "jobBody": "Tạo việc sẽ mở ở màn Jobs.",
+      "jobPrimary": "Tới Jobs",
+      "cvTitle": "Thêm CV",
+      "cvBody": "Tạo CV sẽ mở ở màn CV.",
+      "cvPrimary": "Tới CV",
+      "projectTitle": "Thêm dự án",
+      "projectBody": "Tạo dự án sẽ mở ở màn Dự án.",
+      "projectPrimary": "Tới Dự án"
+    },
+    "breadcrumb": {
+      "edit": "Sửa",
+      "create": "Tạo",
+      "compare": "So sánh",
+      "jobTailor": "Job Tailor",
+      "interviewPrep": "Interview Prep",
+      "prepPlan": "Plan",
+      "cvEdit": "Sửa CV",
+      "cvView": "Chi tiết"
+    }
+  },
+  "commandPalette": {
+    "ariaLabel": "Bảng lệnh",
+    "placeholder": "Tìm việc, CV, dự án…",
+    "error": "Không tải được kết quả.",
+    "retry": "Thử lại",
+    "noResults": "Không có kết quả.",
+    "groups": {
+      "navigation": "Điều hướng",
+      "create": "Tạo mới",
+      "theme": "Giao diện",
+      "jobs": "Việc làm",
+      "cvs": "CV",
+      "projects": "Dự án"
+    },
+    "nav": {
+      "interviewPrep": "Interview Prep"
+    },
+    "create": {
+      "newJob": "Việc mới",
+      "newCv": "CV mới",
+      "newProject": "Dự án mới",
+      "newPrep": "Plan prep mới"
+    },
+    "theme": {
+      "light": "Sáng",
+      "dark": "Tối",
+      "system": "Theo hệ thống",
+      "toast": "Giao diện: {{label}}"
+    },
+    "tailoredRow": "{{name}} · Đã tùy chỉnh",
+    "version": "Phiên bản {{version}}"
+  },
+  "today": {
+    "error": "Không tải được Today.",
+    "retry": "Thử lại",
+    "viewAnalytics": "Xem phân tích",
+    "kpi": {
+      "cvs": "CV",
+      "projects": "Dự án",
+      "tailored": "Đã tùy chỉnh"
+    },
+    "hero": {
+      "uploadCv": {
+        "title": "Thêm CV đầu tiên",
+        "body": "Upload CV để mở khóa tùy chỉnh và dự án.",
+        "cta": "Upload CV"
+      },
+      "addProject": {
+        "title": "Thêm dự án",
+        "body": "Dự án giúp bạn sẵn sàng đưa kinh nghiệm vào CV.",
+        "cta": "Thêm dự án"
+      },
+      "tailor": {
+        "title": "Tùy chỉnh CV",
+        "body": "Khớp CV với mô tả công việc.",
+        "cta": "Mở Job Tailor"
+      },
+      "continue": {
+        "title": "Tiếp tục Job Tailor",
+        "body": "Tiếp tục bản CV đã tùy chỉnh gần nhất.",
+        "cta": "Mở Job Tailor"
+      }
+    },
+    "timeline": {
+      "heading": "Hôm nay",
+      "empty": "Hôm nay chưa có hoạt động.",
+      "cvUpdated": "Cập nhật CV · {{name}}",
+      "projectAdded": "Thêm dự án · {{name}}",
+      "cvTailored": "Tùy chỉnh CV · {{name}}"
+    },
+    "appliedWeek": {
+      "heading": "Ứng tuyển tuần này",
+      "emptyTitle": "Chưa có ứng tuyển tuần này",
+      "emptyBody": "Tùy chỉnh một CV để theo dõi tại đây.",
+      "emptyCta": "Mở Job Tailor",
+      "row": "{{name}} · Đã tùy chỉnh"
+    },
+    "empty": {
+      "title": "Bắt đầu",
+      "body": "Upload CV để bắt đầu.",
+      "cta": "Upload CV"
+    }
+  },
+  "jobs": {
+    "title": "Việc làm",
+    "count": "{{count}} việc",
+    "jdCount": "{{count}} mô tả việc",
+    "addJob": "Thêm việc",
+    "error": "Không tải được danh sách việc.",
+    "retry": "Thử lại",
+    "modeLabel": "Chế độ Jobs",
+    "mode": {
+      "jd": "Việc làm",
+      "activity": "Hoạt động"
+    },
+    "jdSearchPlaceholder": "Tìm theo tiêu đề hoặc công ty…",
+    "jdColumns": {
+      "job": "Việc",
+      "company": "Công ty",
+      "stage": "Giai đoạn",
+      "updated": "Cập nhật",
+      "tailored": "Tailored",
+      "analyses": "Phân tích",
+      "letters": "Letter"
+    },
+    "application": {
+      "title": "Đơn ứng tuyển",
+      "track": "Theo dõi đơn",
+      "stage": "Giai đoạn",
+      "none": "—",
+      "cvOptional": "CV (tuỳ chọn)",
+      "cvNone": "Không chọn CV",
+      "stages": {
+        "applied": "Đã nộp",
+        "screening": "Sàng lọc",
+        "interview": "Phỏng vấn",
+        "offer": "Offer",
+        "closed": "Đã đóng"
+      }
+    },
+    "jdRow": {
+      "view": "Xem việc"
+    },
+    "jdDetail": {
+      "tailored": "CV tailored ({{count}})",
+      "analyses": "Phân tích ({{count}})",
+      "letters": "Cover letter ({{count}})",
+      "empty": "Chưa có.",
+      "openCv": "Mở CV"
+    },
+    "addDrawer": {
+      "title": "Thêm việc",
+      "titleField": "Chức danh",
+      "titlePlaceholder": "vd. Frontend engineer",
+      "company": "Công ty",
+      "companyPlaceholder": "vd. Acme",
+      "location": "Địa điểm",
+      "locationPlaceholder": "vd. Remote",
+      "description": "Mô tả công việc",
+      "descriptionPlaceholder": "Dán toàn bộ JD…",
+      "save": "Lưu và mở Tailor"
+    },
+    "views": {
+      "all": "Tất cả",
+      "tailor": "Đã tùy chỉnh",
+      "analyze": "Đã phân tích",
+      "cover-letter": "Cover letter"
+    },
+    "filter": {
+      "trigger": "Bộ lọc",
+      "searchPlaceholder": "Tìm việc, công ty hoặc CV…",
+      "actionsHeading": "Hành động",
+      "analyze": "Phân tích",
+      "coverLetter": "Cover letter",
+      "tailored": "Đã tùy chỉnh",
+      "clear": "Xóa bộ lọc"
+    },
+    "columns": {
+      "date": "Ngày",
+      "action": "Hành động",
+      "job": "Việc",
+      "cv": "CV",
+      "result": "Kết quả",
+      "actions": "Thao tác"
+    },
+    "action": {
+      "analyze": "Phân tích",
+      "cover-letter": "Cover letter",
+      "tailor": "Đã tùy chỉnh"
+    },
+    "result": {
+      "score": "Điểm {{score}}%",
+      "letterReady": "Letter sẵn sàng",
+      "cvReady": "CV sẵn sàng"
+    },
+    "row": {
+      "openTailor": "Mở Job Tailor",
+      "viewJd": "Xem mô tả việc",
+      "viewAnalysis": "Xem phân tích",
+      "viewCoverLetter": "Xem cover letter",
+      "openTailoredCv": "Mở CV đã tùy chỉnh",
+      "copyLink": "Sao chép liên kết",
+      "more": "Thêm thao tác"
+    },
+    "bulk": {
+      "selected": "Đã chọn {{n}}",
+      "copyLinks": "Sao chép liên kết",
+      "clear": "Bỏ chọn"
+    },
+    "addDialog": {
+      "title": "Thêm việc",
+      "body": "Job Tailor sẽ mở tiếp — dán JD rồi tùy chỉnh hoặc phân tích CV.",
+      "primary": "Mở Job Tailor"
+    },
+    "empty": {
+      "title": "Chưa có việc nào",
+      "body": "Thêm mô tả việc để tùy chỉnh hoặc phân tích CV.",
+      "cta": "Thêm việc"
+    },
+    "filterEmpty": {
+      "title": "Không có việc khớp bộ lọc.",
+      "clear": "Xóa bộ lọc"
+    },
+    "toast": {
+      "linkCopied": "Đã sao chép liên kết",
+      "linksCopied": "Đã sao chép các liên kết",
+      "copyFailed": "Không sao chép được",
+      "jdCreated": "Đã lưu việc",
+      "jdCreateFailed": "Không lưu được việc",
+      "applicationTracked": "Đang theo dõi {{title}} — Đã nộp",
+      "applicationTrackFailed": "Không theo dõi được đơn cho {{title}}",
+      "stageUpdated": "{{title}} → {{stage}}",
+      "stageUpdateFailed": "Không cập nhật giai đoạn cho {{title}}"
+    },
+    "detail": {
+      "jd": "Mô tả công việc",
+      "analysis": "Phân tích tương thích",
+      "coverLetter": "Cover letter",
+      "close": "Đóng",
+      "matched": "Kỹ năng khớp",
+      "missing": "Kỹ năng thiếu",
+      "score": "Điểm {{score}}%"
+    }
+  },
+  "cvs": {
+    "title": "CV",
+    "count": "{{count}} CV",
+    "upload": "Upload CV",
+    "error": "Không tải được danh sách CV.",
+    "retry": "Thử lại",
+    "views": {
+      "all": "Tất cả",
+      "original": "Gốc",
+      "tailored": "Đã tùy chỉnh"
+    },
+    "searchPlaceholder": "Tìm CV…",
+    "sort": {
+      "label": "Sắp xếp",
+      "updatedAt": "Cập nhật",
+      "createdAt": "Tạo",
+      "originalFileName": "Tên",
+      "asc": "Tăng dần",
+      "desc": "Giảm dần"
+    },
+    "card": {
+      "version": "v{{version}}",
+      "usageTailored": "{{count}} bản tùy chỉnh",
+      "usageExports": "{{count}} lần xuất",
+      "statusOriginal": "Gốc",
+      "statusTailored": "Đã tùy chỉnh",
+      "open": "Mở",
+      "more": "Thêm thao tác"
+    },
+    "menu": {
+      "edit": "Sửa",
+      "rename": "Đổi tên",
+      "duplicate": "Nhân bản",
+      "exportPdf": "Xuất PDF",
+      "delete": "Xóa",
+      "tailor": "Tùy chỉnh"
+    },
+    "empty": {
+      "title": "Chưa có CV",
+      "body": "Upload CV để bắt đầu.",
+      "cta": "Upload CV"
+    },
+    "filterEmpty": {
+      "title": "Không có CV khớp.",
+      "clear": "Xóa bộ lọc"
+    },
+    "uploadDialog": {
+      "title": "Upload CV"
+    },
+    "pagination": {
+      "previous": "Trước",
+      "next": "Sau",
+      "page": "Trang {{page}} / {{totalPages}}"
+    }
+  },
+  "projectsGrid": {
+    "title": "Dự án",
+    "count": "{{count}} dự án",
+    "add": "Thêm dự án",
+    "searchPlaceholder": "Tìm dự án…",
+    "error": "Không tải được danh sách dự án.",
+    "retry": "Thử lại",
+    "linked": "{{count}} CV",
+    "notLinked": "Chưa gắn CV",
+    "techOverflow": "+{{count}}",
+    "noTech": "Chưa có tech",
+    "edit": "Sửa",
+    "more": "Thêm thao tác",
+    "demo": "Demo",
+    "github": "GitHub",
+    "manageCvs": "Quản lý CV",
+    "delete": "Xóa",
+    "empty": {
+      "title": "Chưa có dự án",
+      "body": "Thêm dự án để dùng lại trên nhiều CV.",
+      "cta": "Thêm dự án"
+    },
+    "filterEmpty": {
+      "title": "Không có dự án khớp.",
+      "clear": "Xóa tìm kiếm"
+    },
+    "sheet": {
+      "addTitle": "Thêm dự án",
+      "editTitle": "Sửa dự án",
+      "save": "Lưu",
+      "cancel": "Hủy"
+    },
+    "form": {
+      "name": "Tên",
+      "namePlaceholder": "vd. Resumate",
+      "role": "Vai trò",
+      "rolePlaceholder": "vd. Full-stack engineer",
+      "techStack": "Tech stack",
+      "techPlaceholder": "Thêm công nghệ",
+      "addTech": "Thêm",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "Bạn xây gì và vì sao…",
+      "results": "Kết quả",
+      "resultsPlaceholder": "Tác động, số liệu, kết quả…",
+      "demoLink": "Link demo",
+      "demoLinkPlaceholder": "https://…",
+      "githubLink": "Link GitHub",
+      "githubLinkPlaceholder": "https://github.com/…",
+      "imageUrl": "URL ảnh",
+      "imageUrlPlaceholder": "https://…",
+      "linkedCvs": "CV gắn kèm",
+      "linkedHint": "Gắn dự án này vào một hoặc nhiều CV.",
+      "linkedSearch": "Tìm CV…",
+      "linkedSelected": "{{count}} đã chọn",
+      "linkedEmpty": "Chưa có CV.",
+      "linkedEmptySearch": "Không có CV khớp.",
+      "linkedOpen": "Xem CV"
+    },
+    "deleteDialog": {
+      "title": "Xóa dự án?",
+      "body": "Không thể hoàn tác.",
+      "confirm": "Xóa",
+      "cancel": "Hủy"
+    },
+    "toast": {
+      "saved": "Đã lưu dự án",
+      "deleted": "Đã xóa dự án",
+      "saveFailed": "Không lưu được",
+      "deleteFailed": "Không xóa được",
+      "cvsUpdated": "Đã cập nhật CV"
+    }
+  },
+  "workspace": {
+    "title": "Job Tailor",
+    "next": "Tiếp",
+    "historyLink": "Xem lịch sử việc làm",
+    "autoSelected": "Chọn tự động",
+    "steps": {
+      "selectCv": "Chọn CV",
+      "jobDescription": "Dán JD",
+      "analyze": "Phân tích khớp",
+      "tailor": "Tailor CV",
+      "coverLetter": "Tạo cover letter"
+    },
+    "tabs": {
+      "overview": "Tổng quan",
+      "cv": "CV",
+      "results": "Kết quả"
+    },
+    "overview": {
+      "jdLabel": "Mô tả công việc (JD)",
+      "jdPlaceholder": "Dán nội dung JD vào đây…",
+      "jdModeLabel": "Nguồn JD",
+      "jdMode": {
+        "existing": "Chọn có sẵn",
+        "new": "Việc mới"
+      },
+      "jdSearch": "Tìm việc đã lưu…",
+      "jdSelectLabel": "Việc đã lưu",
+      "jdEmpty": "Chưa có việc. Tạo ở tab Việc mới.",
+      "newTitle": "Chức danh",
+      "newTitlePlaceholder": "vd. Frontend engineer",
+      "newCompany": "Công ty",
+      "newCompanyPlaceholder": "vd. Acme",
+      "saveJd": "Lưu việc",
+      "analyze": "Phân tích khớp",
+      "tailor": "Tailor CV",
+      "coverLetter": "Tạo cover letter",
+      "generateNewHeading": "Tạo mới (bỏ reuse)",
+      "showFields": "Thêm field",
+      "hideFields": "Ẩn field",
+      "generateNewAnalyze": "Tạo phân tích mới",
+      "generateNewCover": "Tạo cover letter mới"
+    },
+    "cvPanel": {
+      "search": "Tìm CV…",
+      "tailoredOnly": "Chỉ CV đã tailor",
+      "filterEmpty": "Không có CV khớp.",
+      "clearSearch": "Xóa tìm kiếm",
+      "statusTailored": "Đã tailor",
+      "statusOriginal": "Gốc"
+    },
+    "results": {
+      "empty": "Chưa có kết quả. Chạy Tailor, Phân tích hoặc Cover letter ở Tổng quan.",
+      "openAnalysis": "Mở phân tích",
+      "openCoverLetter": "Mở cover letter",
+      "sessionNotes": "Ghi chú phiên",
+      "tableCaption": "Tóm tắt phiên",
+      "colItem": "Hạng mục",
+      "colValue": "Chi tiết",
+      "colAction": "Thao tác",
+      "rowCv": "CV",
+      "rowJob": "Việc làm",
+      "rowAnalysis": "Phân tích",
+      "rowTailor": "CV đã tailor",
+      "rowCover": "Cover letter",
+      "rowNote": "Ghi chú",
+      "statusDone": "Xong",
+      "statusMissing": "-",
+      "pastedJd": "JD đã dán",
+      "score": "Điểm {{score}}"
+    },
+    "rail": {
+      "uploadCv": {
+        "title": "Tải CV",
+        "body": "Thêm CV để tailor.",
+        "cta": "Tải CV"
+      },
+      "selectCv": {
+        "title": "Chọn CV",
+        "body": "Chọn CV cho công việc này.",
+        "cta": "Mở tab CV"
+      },
+      "pasteJd": {
+        "title": "Dán JD",
+        "body": "Dán mô tả công việc để tiếp tục.",
+        "cta": "Về Tổng quan"
+      },
+      "tailor": {
+        "title": "Tailor CV",
+        "body": "Khớp CV với công việc này.",
+        "cta": "Tailor CV"
+      },
+      "analyze": {
+        "title": "Phân tích",
+        "body": "Kiểm tra độ phù hợp với công việc.",
+        "cta": "Phân tích"
+      },
+      "coverLetter": {
+        "title": "Thư xin việc",
+        "body": "Tạo thư xin việc.",
+        "cta": "Thư xin việc"
+      },
+      "done": {
+        "title": "Xong",
+        "body": "Kết quả đã sẵn sàng.",
+        "cta": "Mở Kết quả"
+      },
+      "quickLog": "Ghi nhanh"
+    },
+    "quickLog": {
+      "title": "Ghi nhanh",
+      "hint": "Lưu trên thiết bị này cho CV và JD hiện tại.",
+      "placeholder": "Ghi chú",
+      "save": "Lưu",
+      "cancel": "Hủy",
+      "needSession": "Chọn CV và dán mô tả công việc trước."
+    },
+    "empty": {
+      "title": "Chưa có CV",
+      "body": "Tải CV để dùng Job Tailor.",
+      "cta": "Tải CV"
+    },
+    "error": "Không tải được danh sách CV.",
+    "retry": "Thử lại",
+    "processing": {
+      "tailor": "Đang tailor CV…",
+      "analyze": "Đang phân tích khớp…",
+      "coverLetter": "Đang tạo cover letter…",
+      "hint": "Bạn vẫn thao tác được.",
+      "dismiss": "Đóng"
+    },
+    "drawers": {
+      "analysisTitle": "Phân tích tương thích",
+      "coverTitle": "Cover letter",
+      "coverHint": "Xem và sao chép thư đã tạo.",
+      "close": "Đóng",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép"
+    }
+  },
+  "cvEdit": {
+    "title": "Sửa CV",
+    "description": "Chỉnh sửa các trường đã parse của phiên bản CV này.",
+    "preview": "Xem trước",
+    "unsaved": "Chưa lưu",
+    "sectionsNav": "Các mục",
+    "footer": {
+      "hint": "Thay đổi được lưu vào phiên bản CV này."
+    },
+    "error": "Không tải được CV.",
+    "retry": "Thử lại",
+    "backToCvs": "Về danh sách CV",
+    "empty": {
+      "title": "CV này không có dữ liệu để sửa.",
+      "body": "CV chưa có trường đã parse để chỉnh sửa.",
+      "cta": "Mở CV"
+    },
+    "toast": {
+      "saved": "Đã cập nhật CV.",
+      "saveFailed": "Không lưu được CV."
+    },
+    "discard": {
+      "title": "Hủy thay đổi?",
+      "body": "Các chỉnh sửa chưa lưu sẽ bị mất.",
+      "confirm": "Hủy thay đổi",
+      "keep": "Tiếp tục sửa"
+    },
+    "sections": {
+      "contact": "Liên hệ",
+      "summary": "Tóm tắt",
+      "experience": "Kinh nghiệm",
+      "education": "Học vấn",
+      "skills": "Kỹ năng",
+      "projects": "Dự án",
+      "certifications": "Chứng chỉ",
+      "awards": "Giải thưởng",
+      "publications": "Ấn phẩm",
+      "volunteer": "Tình nguyện",
+      "languages": "Ngôn ngữ",
+      "dateOfBirth": "Ngày sinh",
+      "customSections": "Mục tùy chỉnh"
+    },
+    "fields": {
+      "name": "Họ tên",
+      "email": "Email",
+      "phone": "Số điện thoại",
+      "address": "Địa chỉ",
+      "linkedin": "LinkedIn",
+      "github": "GitHub",
+      "website": "Website",
+      "location": "Vị trí",
+      "title": "Chức danh",
+      "company": "Công ty",
+      "description": "Mô tả",
+      "startDate": "Ngày bắt đầu",
+      "endDate": "Ngày kết thúc",
+      "degree": "Bằng cấp",
+      "school": "Trường",
+      "institution": "Tổ chức",
+      "technical": "Kỹ thuật",
+      "soft": "Kỹ năng mềm",
+      "url": "URL",
+      "issuer": "Đơn vị cấp",
+      "date": "Ngày"
+    },
+    "editor": {
+      "fieldCount": "{{n}} trường",
+      "add": "Thêm",
+      "addItem": "Thêm {{label}}",
+      "addFieldFor": "Thêm trường cho {{name}}",
+      "addContactField": "Thêm trường liên hệ",
+      "remove": "Xóa",
+      "removeField": "Xóa trường",
+      "removeFieldTitle": "Xóa trường \"{{name}}\"?",
+      "removeFieldBody": "Trường này sẽ bị xóa khỏi form.",
+      "removeAll": "Xóa tất cả",
+      "removeAllTitle": "Xóa tất cả {{name}}?",
+      "removeAllBody": "Mọi mục trong phần này sẽ bị xóa.",
+      "placeholder": "Nhập {{label}}…",
+      "fieldNamePlaceholder": "Tên trường (ví dụ: name, description)",
+      "noFields": "Chưa có trường. Hãy thêm trường đầu tiên.",
+      "structureHint": "Mục mới dùng cùng cấu trúc với mục đầu tiên."
+    }
+  },
+  "cvView": {
+    "title": "CV",
+    "edit": "Sửa",
+    "tailor": "Tailor",
+    "export": "Xuất",
+    "rename": "Đổi tên",
+    "more": "Thêm thao tác",
+    "duplicate": "Nhân bản",
+    "viewJobDescription": "Xem mô tả công việc",
+    "matchingAnalysis": "Phân tích khớp",
+    "coverLetter": "Thư xin việc",
+    "exportCustomPdf": "PDF tùy chỉnh",
+    "exportPdf": "PDF",
+    "exportWord": "Word",
+    "exportAts": "ATS",
+    "error": "Không tải được CV.",
+    "retry": "Thử lại",
+    "backToCvs": "Về danh sách CV",
+    "badge": {
+      "original": "Gốc",
+      "tailored": "Tailored"
+    },
+    "rail": {
+      "actions": "Thao tác",
+      "relationships": "Liên kết",
+      "details": "Chi tiết",
+      "export": "Xuất"
+    },
+    "relationships": {
+      "original": "CV gốc",
+      "originalHint": "CV này được tạo từ một CV gốc.",
+      "tailored": "CV tailored",
+      "empty": "Không có CV liên kết.",
+      "open": "Mở"
+    },
+    "meta": {
+      "created": "Tạo",
+      "updated": "Cập nhật",
+      "version": "Phiên bản"
+    },
+    "empty": {
+      "title": "Không có bản xem trước.",
+      "body": "CV này chưa có nội dung đã parse để hiển thị.",
+      "cta": "Sửa CV"
+    },
+    "delete": {
+      "title": "Xóa CV này?",
+      "body": "Không thể hoàn tác.",
+      "confirm": "Xóa"
+    },
+    "jobDrawer": {
+      "title": "Mô tả công việc",
+      "emptyHint": "Chưa có job gắn với CV này.",
+      "emptyBody": "Gắn job khi tailor CV để xem mô tả tại đây."
+    },
+    "toast": {
+      "exported": "Đã sẵn sàng xuất.",
+      "exportFailed": "Không xuất được CV.",
+      "deleteFailed": "Không xóa được CV.",
+      "duplicateFailed": "Không nhân bản được CV."
+    }
+  },
+  "analyticsDash": {
+    "title": "Phân tích",
+    "exportCsv": "Xuất CSV",
+    "error": "Không tải được phân tích.",
+    "errorCached": "Đang hiện dữ liệu tải gần nhất.",
+    "retry": "Thử lại",
+    "range": {
+      "d30": "30 ngày gần nhất",
+      "d90": "90 ngày gần nhất",
+      "d180": "6 tháng",
+      "d365": "1 năm",
+      "all": "Toàn bộ"
+    },
+    "kpi": {
+      "applicationsSent": "Đơn đã gửi",
+      "responseRate": "Tỷ lệ phản hồi",
+      "interviewRate": "Tỷ lệ phỏng vấn",
+      "offerRate": "Tỷ lệ offer"
+    },
+    "delta": {
+      "up": "↑ {{n}}% so với kỳ trước",
+      "down": "↓ {{n}}% so với kỳ trước",
+      "flat": "Không đổi so với kỳ trước",
+      "na": "—"
+    },
+    "funnel": {
+      "title": "Phễu ứng tuyển",
+      "count": "Số lượng",
+      "conversion": "{{pct}}% so với bước trước"
+    },
+    "stages": {
+      "applied": "Đã nộp",
+      "screening": "Sàng lọc",
+      "interview": "Phỏng vấn",
+      "offer": "Offer",
+      "closed": "Đóng"
+    },
+    "cvTable": {
+      "title": "Hiệu quả theo CV",
+      "cv": "CV",
+      "applications": "Đơn",
+      "responses": "Phản hồi",
+      "responseRate": "Tỷ lệ phản hồi",
+      "best": "Tốt nhất",
+      "mobileMeta": "{{apps}} đơn · {{responses}} phản hồi · {{rate}}%"
+    },
+    "responseTime": {
+      "avg": "Thời gian phản hồi đầu trung bình: {{n}} ngày",
+      "sampleHint": "Dựa trên các đơn có ghi nhận phản hồi đầu trong kỳ."
+    },
+    "velocity": {
+      "avg": "Trung bình {{n}} đơn/tuần",
+      "week": "Đơn"
+    },
+    "empty": {
+      "title": "Chưa có đơn ứng tuyển được theo dõi.",
+      "body": "Trang này đo kết quả đơn (đã nộp → offer), không lấy từ Job Tailor, dự án hay luyện phỏng vấn.",
+      "cta": "Mở Jobs"
+    },
+    "insufficient": {
+      "title": "Nộp từ 5 đơn trở lên để mở khóa hiệu quả CV và thời gian phản hồi.",
+      "progress": "{{n}} / {{target}}"
+    },
+    "toast": {
+      "exported": "CSV đã sẵn sàng.",
+      "exportFailed": "Không xuất được CSV."
+    }
+  },
+  "analysis": {
+    "title": "Phân tích khớp",
+    "close": "Đóng",
+    "empty": "Chưa có phân tích.",
+    "score": {
+      "value": "{{score}}%",
+      "compatibility": "Độ tương thích",
+      "band": {
+        "low": "Khớp thấp",
+        "fair": "Khớp vừa",
+        "strong": "Khớp mạnh"
+      }
+    },
+    "sections": {
+      "strengths": "Điểm mạnh",
+      "matchedSkills": "Kỹ năng khớp",
+      "missingSkills": "Kỹ năng thiếu",
+      "relevantExperience": "Kinh nghiệm liên quan",
+      "missingRequirements": "Yêu cầu còn thiếu",
+      "suggestions": "Gợi ý"
+    },
+    "cta": {
+      "openTailor": "Mở Job Tailor",
+      "tailorCv": "Tùy chỉnh CV",
+      "tailor": "Tùy chỉnh"
     }
   }
 }

@@ -1,12 +1,14 @@
 "use client";
 
-import React from "react";
+// Data contract (READ-ONLY): CompanyResearchBrief, PrepJobDescriptionSummary from lib/interview-prep.
+
 import { Building2, CheckCircle2, Circle } from "lucide-react";
 import {
   CompanyResearchBrief,
   PrepJobDescriptionSummary,
 } from "@/lib/interview-prep";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Card } from "@/components/ui/card";
 
 interface CompanyResearchPanelProps {
   jobDescription?: PrepJobDescriptionSummary;
@@ -24,47 +26,59 @@ export default function CompanyResearchPanel({
   const { t } = useLanguage();
   const sections = companyResearch?.sections ?? [];
 
+  const company = jobDescription?.company?.trim();
+
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-5">
-      <h3 className="text-sm font-semibold text-dark mb-1 flex items-center gap-2 font-karla">
-        <Building2 className="h-4 w-4 text-blue" />
-        {t("interviewPrep.companyResearch.title")}
-      </h3>
-      {jobDescription?.company && (
-        <p className="text-xs text-main mb-3">
-          {t("interviewPrep.companyResearch.target").replace(
-            "{{company}}",
-            jobDescription.company,
-          )}
-        </p>
-      )}
+    <Card className="h-full space-y-3 p-5 shadow-none">
+      <div className="space-y-1.5">
+        <h3 className="text-body-sm font-semibold text-foreground">
+          {t("interviewPrep.companyResearch.title")}
+        </h3>
+        {company ? (
+          <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
+            <Building2
+              className="h-3.5 w-3.5 shrink-0 text-foreground"
+              aria-hidden
+            />
+            <span>{t("interviewPrep.companyResearch.focus")}:</span>
+            <span className="font-semibold text-foreground">{company}</span>
+          </p>
+        ) : null}
+      </div>
 
       {sections.length > 0 ? (
-        <ul className="space-y-3">
+        <ul className="space-y-4">
           {sections.map((section) => {
             const busy = togglingSectionId === section.id;
             return (
-              <li
-                key={section.id}
-                className="border border-gray-100 rounded-lg p-3">
+              <li key={section.id}>
                 <button
                   type="button"
                   disabled={busy || !onToggleSection}
                   onClick={() =>
                     onToggleSection?.(section.id, !section.checked)
                   }
-                  className="flex items-start gap-2 w-full text-left disabled:opacity-60">
-                  {section.checked ? (
-                    <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                  ) : (
-                    <Circle className="h-4 w-4 text-main mt-0.5 flex-shrink-0" />
-                  )}
-                  <div>
-                    <p className="text-sm font-medium text-dark">{section.title}</p>
-                    <p className="text-xs text-main mt-1 whitespace-pre-wrap">
-                      {section.summary}
-                    </p>
-                  </div>
+                  className="w-full space-y-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+                >
+                  <span className="flex items-center gap-2">
+                    {section.checked ? (
+                      <CheckCircle2
+                        className="h-4 w-4 shrink-0 text-foreground"
+                        aria-hidden
+                      />
+                    ) : (
+                      <Circle
+                        className="h-4 w-4 shrink-0 text-muted-foreground"
+                        aria-hidden
+                      />
+                    )}
+                    <span className="min-w-0 text-body-sm font-medium leading-none text-foreground">
+                      {section.title}
+                    </span>
+                  </span>
+                  <p className="whitespace-pre-wrap pl-6 text-caption text-muted-foreground">
+                    {section.summary}
+                  </p>
                 </button>
               </li>
             );
@@ -81,13 +95,18 @@ export default function CompanyResearchPanel({
               "interviewPrep.companyResearch.items.questions",
             ] as const
           ).map((key) => (
-            <li key={key} className="flex items-start gap-2 text-sm text-main">
-              <span className="text-blue mt-0.5">•</span>
+            <li
+              key={key}
+              className="flex items-start gap-2 text-body-sm text-muted-foreground"
+            >
+              <span className="mt-0.5 text-foreground" aria-hidden>
+                •
+              </span>
               <span>{t(key)}</span>
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </Card>
   );
 }

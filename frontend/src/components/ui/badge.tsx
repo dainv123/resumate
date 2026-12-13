@@ -1,35 +1,55 @@
 "use client";
 
-import React from 'react';
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import type { LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-interface BadgeProps {
-  children: React.ReactNode;
-  variant?: 'default' | 'secondary' | 'destructive' | 'outline';
-  className?: string;
+const badgeVariants = cva(
+  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  {
+    variants: {
+      variant: {
+        default:
+          "border-primary bg-primary text-white dark:text-primary-foreground",
+        secondary:
+          "border-secondary bg-secondary text-secondary-foreground",
+        destructive:
+          "border-destructive bg-destructive text-white",
+        outline: "border-border bg-background text-foreground",
+        /**
+         * Semantic — solid fill + matching border + contrasting text
+         * (DESIGN_TOKENS stage colors). No soft /15 tints.
+         */
+        neutral:
+          "border-stage-applied bg-stage-applied text-white",
+        info: "border-stage-screening bg-stage-screening text-white",
+        warning:
+          "border-stage-interview bg-stage-interview text-foreground",
+        success: "border-stage-offer bg-stage-offer text-white",
+        muted: "border-stage-closed bg-stage-closed text-white",
+      },
+    },
+    defaultVariants: {
+      variant: "secondary",
+    },
+  }
+);
+
+export interface BadgeProps
+  extends React.HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof badgeVariants> {
+  /** Optional leading icon (a11y: decorative; label stays in children). */
+  icon?: LucideIcon;
 }
 
-const Badge: React.FC<BadgeProps> = ({ 
-  children, 
-  variant = 'default',
-  className = "" 
-}) => {
-  const variantClasses = {
-    default: 'bg-blue-100 text-blue-800',
-    secondary: 'bg-gray-100 text-gray-800',
-    destructive: 'bg-red-100 text-red-800',
-    outline: 'border border-gray-300 text-gray-700'
-  };
-
+function Badge({ className, variant, icon: Icon, children, ...props }: BadgeProps) {
   return (
-    <span 
-      className={`
-        inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
-        ${variantClasses[variant]}
-        ${className}
-      `}
-    >
+    <div className={cn(badgeVariants({ variant }), className)} {...props}>
+      {Icon ? <Icon className="h-3 w-3 shrink-0" aria-hidden /> : null}
       {children}
-    </span>
+    </div>
   );
-};
-export { Badge };
+}
+
+export { Badge, badgeVariants };

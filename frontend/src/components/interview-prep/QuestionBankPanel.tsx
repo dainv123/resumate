@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Lock, Timer } from "lucide-react";
+import { Lock, Play, Timer } from "lucide-react";
 import {
+  GapPriority,
   MockEvaluation,
   PrepLimits,
   QuestionAssignment,
@@ -14,12 +15,35 @@ import {
   sortAssignmentsForPractice,
 } from "@/lib/interview-prep-utils";
 import { useLanguage } from "@/contexts/LanguageContext";
-import Button from "@/components/ui/Button";
-import Modal from "@/components/ui/Modal";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/Button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
+import { Textarea } from "@/components/ui/Input";
+import { Label } from "@/components/ui/label";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import ProUpgradeModal, {
   ProUpgradeReason,
 } from "@/components/interview-prep/ProUpgradeModal";
 import { cn } from "@/lib/utils";
+
+const priorityVariant: Record<
+  GapPriority,
+  "destructive" | "warning" | "muted"
+> = {
+  P1: "destructive",
+  P2: "warning",
+  P3: "muted",
+};
 
 interface QuestionBankPanelProps {
   assignments: Array<QuestionAssignment & { label?: string }>;
@@ -39,24 +63,24 @@ function MockFeedbackBody({ evaluation }: { evaluation: MockEvaluation }) {
   const { t } = useLanguage();
 
   return (
-    <div className="mb-4 space-y-3 rounded-lg bg-gray-50 border border-gray-100 p-3">
-      <p className="text-sm font-semibold text-dark">
+    <div className="mb-4 space-y-3 rounded-md border border-border bg-muted/40 p-3">
+      <p className="text-sm font-semibold text-foreground">
         {t("interviewPrep.mock.resultScore").replace(
           "{{score}}",
           String(evaluation.score),
         )}
       </p>
       {evaluation.feedback && (
-        <p className="text-sm text-main whitespace-pre-wrap">
+        <p className="text-sm text-muted-foreground whitespace-pre-wrap">
           {evaluation.feedback}
         </p>
       )}
       {evaluation.matchedCriteria.length > 0 && (
         <div>
-          <p className="text-xs font-medium text-green-700 mb-1">
+          <p className="text-xs font-medium text-foreground mb-1">
             {t("interviewPrep.mock.matched")}
           </p>
-          <ul className="text-xs text-main list-disc pl-4 space-y-0.5">
+          <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-0.5">
             {evaluation.matchedCriteria.map((item) => (
               <li key={item}>{item}</li>
             ))}
@@ -65,10 +89,10 @@ function MockFeedbackBody({ evaluation }: { evaluation: MockEvaluation }) {
       )}
       {evaluation.missingCriteria.length > 0 && (
         <div>
-          <p className="text-xs font-medium text-amber-700 mb-1">
+          <p className="mb-1 text-caption font-medium text-foreground">
             {t("interviewPrep.mock.missing")}
           </p>
-          <ul className="text-xs text-main list-disc pl-4 space-y-0.5">
+          <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-0.5">
             {evaluation.missingCriteria.map((item) => (
               <li key={item}>{item}</li>
             ))}
@@ -78,10 +102,10 @@ function MockFeedbackBody({ evaluation }: { evaluation: MockEvaluation }) {
       {evaluation.improvedAnswerOutline &&
         evaluation.improvedAnswerOutline.length > 0 && (
           <div>
-            <p className="text-xs font-medium text-blue mb-1">
+            <p className="text-xs font-medium text-foreground mb-1">
               {t("interviewPrep.mock.improvedOutline")}
             </p>
-            <ul className="text-xs text-main list-disc pl-4 space-y-0.5">
+            <ul className="text-xs text-muted-foreground list-disc pl-4 space-y-0.5">
               {evaluation.improvedAnswerOutline.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -89,11 +113,11 @@ function MockFeedbackBody({ evaluation }: { evaluation: MockEvaluation }) {
           </div>
         )}
       {evaluation.followUpQuestion && (
-        <div className="rounded-md bg-amber-50 border border-amber-100 p-2">
-          <p className="text-xs font-medium text-amber-900">
+        <div className="rounded-md border border-border bg-background p-2">
+          <p className="text-xs font-medium text-foreground">
             {t("interviewPrep.mock.followUpPrompt")}
           </p>
-          <p className="text-xs text-main mt-1">{evaluation.followUpQuestion}</p>
+          <p className="text-xs text-muted-foreground mt-1">{evaluation.followUpQuestion}</p>
         </div>
       )}
     </div>
@@ -108,8 +132,8 @@ function QuestionHintsBlock({
   const { t } = useLanguage();
 
   return (
-    <div className="mt-2 pt-2 border-t border-gray-100 text-xs text-main space-y-2">
-      <p className="font-medium text-dark">
+    <div className="mt-2 space-y-2 text-caption text-muted-foreground">
+      <p className="font-medium text-foreground">
         {t("interviewPrep.questions.hintsTitle")}
       </p>
       {hints.sampleAnswerOutline.length > 0 && (
@@ -121,7 +145,7 @@ function QuestionHintsBlock({
       )}
       {hints.followUpQuestions.length > 0 && (
         <div>
-          <p className="font-medium text-dark mt-1">
+          <p className="font-medium text-foreground mt-1">
             {t("interviewPrep.questions.followUps")}
           </p>
           <ul className="list-disc pl-4 space-y-0.5">
@@ -268,206 +292,249 @@ export default function QuestionBankPanel({
 
   return (
     <>
-      <div className="bg-white rounded-xl border border-gray-200 p-5">
-        <div className="flex items-center justify-between gap-2 mb-1">
-          <h3 className="text-sm font-semibold text-dark font-karla">
+      <section className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-body-sm font-semibold text-foreground">
             {t("interviewPrep.questions.title")}
           </h3>
-          {sorted.length > 0 && (
-            <Button size="sm" variant="outline" onClick={startSession}>
-              {t("interviewPrep.today.startSession")}
-            </Button>
-          )}
+          {sorted.length > 0 ? (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  size="icon-sm"
+                  variant="outline"
+                  aria-label={t("interviewPrep.today.startSession")}
+                  onClick={startSession}
+                >
+                  <Play className="h-4 w-4" aria-hidden />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {t("interviewPrep.today.startSession")}
+              </TooltipContent>
+            </Tooltip>
+          ) : null}
         </div>
-        <p className="text-xs text-main mb-4">
+        <p className="text-caption text-muted-foreground">
           {t("interviewPrep.questions.visibleCount")
             .replace("{{visible}}", String(assignments.length))
             .replace("{{total}}", String(totalCount))}
         </p>
-        <ul className="space-y-2 max-h-96 overflow-y-auto">
-          {sorted.map((a) => {
+        <ul className="space-y-4">
+          {sorted.map((a, index) => {
             const score = a.mockScores?.[a.mockScores.length - 1]?.score;
             const displayQuestion = a.question ?? a.label ?? a.questionId;
+            const practiceLabel = mockEnabled
+              ? t("interviewPrep.questions.practice")
+              : t("interviewPrep.questions.practiceLocked");
             return (
-              <li
-                key={a.id}
-                className={cn(
-                  "p-3 border rounded-lg",
-                  score != null && score < 7
-                    ? "border-amber-200 bg-amber-50/40"
-                    : "border-gray-100",
-                )}>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm text-dark">{displayQuestion}</p>
-                    <div className="flex flex-wrap gap-2 mt-1">
-                      {a.category && (
-                        <span className="text-xs px-1.5 py-0.5 rounded bg-blue/10 text-blue">
-                          {a.category}
-                        </span>
-                      )}
-                      <span className="text-xs text-main">{a.priority}</span>
-                      {score != null && (
-                        <span
-                          className={cn(
-                            "text-xs",
-                            score >= 7 ? "text-green-700" : "text-amber-700",
-                          )}>
+              <li key={a.id}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-body-sm text-foreground">
+                        <span className="tabular-nums text-muted-foreground">
+                          {index + 1}.
+                        </span>{" "}
+                        {displayQuestion}
+                      </p>
+                      {a.category ? (
+                        <Badge variant="secondary">{a.category}</Badge>
+                      ) : null}
+                      <Badge variant={priorityVariant[a.priority]}>
+                        {a.priority}
+                      </Badge>
+                      {score != null ? (
+                        <Badge
+                          variant={score >= 7 ? "success" : "muted"}
+                        >
                           {t("interviewPrep.questions.score").replace(
                             "{{score}}",
                             String(score),
                           )}
-                        </span>
-                      )}
+                        </Badge>
+                      ) : null}
                     </div>
                   </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => openMock(a.id)}>
-                    {mockEnabled
-                      ? t("interviewPrep.questions.practice")
-                      : t("interviewPrep.questions.practiceLocked")}
-                  </Button>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        size="icon-sm"
+                        variant="outline"
+                        className="shrink-0"
+                        aria-label={practiceLabel}
+                        onClick={() => openMock(a.id)}
+                      >
+                        {mockEnabled ? (
+                          <Play className="h-4 w-4" aria-hidden />
+                        ) : (
+                          <Lock className="h-4 w-4" aria-hidden />
+                        )}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>{practiceLabel}</TooltipContent>
+                  </Tooltip>
                 </div>
-                {a.hints && <QuestionHintsBlock hints={a.hints} />}
+                {a.hints ? <QuestionHintsBlock hints={a.hints} /> : null}
               </li>
             );
           })}
         </ul>
-        {lockedCount > 0 && (
+        {lockedCount > 0 ? (
           <button
             type="button"
             onClick={() => setUpgradeReason("questions")}
-            className="mt-4 w-full flex items-center justify-center gap-2 p-3 rounded-lg border border-dashed border-gray-300 bg-gray-50 text-sm text-main hover:border-blue hover:text-blue transition-colors">
-            <Lock className="h-4 w-4" />
+            className="flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-border bg-muted/40 p-3 text-body-sm text-muted-foreground transition-colors hover:border-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Lock className="h-4 w-4" aria-hidden />
             {t("interviewPrep.questions.locked").replace(
               "{{count}}",
               String(lockedCount),
             )}
           </button>
-        )}
-      </div>
+        ) : null}
+      </section>
 
-      <Modal
-        isOpen={!!activeId}
-        onClose={closeMockModal}
-        title={t("interviewPrep.mock.title")}>
-        <p className="text-sm text-dark font-medium mb-2">
-          {active?.question ?? active?.label ?? active?.questionId}
-        </p>
+      <Drawer
+        open={!!activeId}
+        onOpenChange={(open) => {
+          if (!open) closeMockModal();
+        }}
+      >
+        <DrawerContent className="flex max-h-[90vh] w-full flex-col">
+          <DrawerHeader>
+            <DrawerTitle>{t("interviewPrep.mock.title")}</DrawerTitle>
+          </DrawerHeader>
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-2">
+            <p className="text-body-sm font-medium text-foreground">
+              {active?.question ?? active?.label ?? active?.questionId}
+            </p>
 
-        {secondsLeft != null && !showResult && (
-          <div
-            className={cn(
-              "flex items-center gap-2 text-xs mb-3",
-              secondsLeft <= 30 ? "text-red-600" : "text-main",
-            )}>
-            <Timer className="h-3.5 w-3.5" />
-            {t("interviewPrep.mock.timer").replace(
-              "{{time}}",
-              formatTimer(secondsLeft),
-            )}
-            <span className="text-main">
-              · {t("interviewPrep.mock.suggestedTime").replace(
-                "{{minutes}}",
-                String(prepMinutes),
-              )}
-            </span>
-          </div>
-        )}
-
-        {active?.hints && !showResult && (
-          <div className="mb-3 rounded-lg border border-blue/20 bg-blue/5 p-3">
-            <QuestionHintsBlock hints={active.hints} />
-          </div>
-        )}
-
-        {showResult && lastEvaluation ? (
-          <>
-            <MockFeedbackBody evaluation={lastEvaluation} />
-            <div className="flex gap-2">
-              {sessionQueue.length > 0 ? (
-                <Button onClick={advanceSession}>
-                  {t("interviewPrep.mock.nextQuestion")}
-                </Button>
-              ) : (
-                <Button onClick={closeMockModal}>
-                  {t("interviewPrep.mock.done")}
-                </Button>
-              )}
-            </div>
-          </>
-        ) : (
-          <>
-            {lastScore != null && (
-              <p className="text-xs text-green-700 mb-3">
-                {t("interviewPrep.mock.lastScore").replace(
-                  "{{score}}",
-                  String(lastScore.score),
+            {secondsLeft != null && !showResult ? (
+              <div
+                className={cn(
+                  "flex items-center gap-2 text-caption",
+                  secondsLeft <= 30
+                    ? "text-destructive"
+                    : "text-muted-foreground",
                 )}
-              </p>
-            )}
-
-            {useStarMode ? (
-              <div className="space-y-3 mb-4">
-                {(["situation", "task", "action", "result"] as const).map(
-                  (field) => (
-                    <div key={field}>
-                      <label className="text-xs font-medium text-dark uppercase">
-                        {t(`interviewPrep.starStories.${field}`)}
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={starFields[field]}
-                        onChange={(e) =>
-                          setStarFields((prev) => ({
-                            ...prev,
-                            [field]: e.target.value,
-                          }))
-                        }
-                        className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                      />
-                    </div>
-                  ),
+              >
+                <Timer className="h-3.5 w-3.5" aria-hidden />
+                {t("interviewPrep.mock.timer").replace(
+                  "{{time}}",
+                  formatTimer(secondsLeft),
                 )}
-                <button
-                  type="button"
-                  className="text-xs text-main underline"
-                  onClick={() => setUseStarMode(false)}>
-                  {t("interviewPrep.mock.switchFreeform")}
-                </button>
+                <span className="text-muted-foreground">
+                  ·{" "}
+                  {t("interviewPrep.mock.suggestedTime").replace(
+                    "{{minutes}}",
+                    String(prepMinutes),
+                  )}
+                </span>
               </div>
+            ) : null}
+
+            {active?.hints && !showResult ? (
+              <div className="rounded-md border border-border bg-muted/40 p-3">
+                <QuestionHintsBlock hints={active.hints} />
+              </div>
+            ) : null}
+
+            {showResult && lastEvaluation ? (
+              <MockFeedbackBody evaluation={lastEvaluation} />
             ) : (
               <>
-                <textarea
-                  rows={6}
-                  value={answer}
-                  onChange={(e) => setAnswer(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2"
-                  placeholder={t("interviewPrep.mock.placeholder")}
-                />
-                {isBehavioralCategory(active?.category) && (
-                  <button
-                    type="button"
-                    className="text-xs text-blue mb-4 underline"
-                    onClick={() => setUseStarMode(true)}>
-                    {t("interviewPrep.mock.switchStar")}
-                  </button>
+                {lastScore != null ? (
+                  <p className="text-caption text-foreground">
+                    {t("interviewPrep.mock.lastScore").replace(
+                      "{{score}}",
+                      String(lastScore.score),
+                    )}
+                  </p>
+                ) : null}
+
+                {useStarMode ? (
+                  <div className="space-y-3">
+                    {(["situation", "task", "action", "result"] as const).map(
+                      (field) => (
+                        <div key={field} className="space-y-1">
+                          <Label className="mb-[0.3rem] font-medium text-muted-foreground">
+                            {t(`interviewPrep.starStories.${field}`)}
+                          </Label>
+                          <Textarea
+                            rows={2}
+                            value={starFields[field]}
+                            onChange={(e) =>
+                              setStarFields((prev) => ({
+                                ...prev,
+                                [field]: e.target.value,
+                              }))
+                            }
+                          />
+                        </div>
+                      ),
+                    )}
+                    <button
+                      type="button"
+                      className="text-caption text-muted-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      onClick={() => setUseStarMode(false)}
+                    >
+                      {t("interviewPrep.mock.switchFreeform")}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <Textarea
+                      rows={6}
+                      value={answer}
+                      onChange={(e) => setAnswer(e.target.value)}
+                      placeholder={t("interviewPrep.mock.placeholder")}
+                    />
+                    {isBehavioralCategory(active?.category) ? (
+                      <button
+                        type="button"
+                        className="text-caption text-foreground underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        onClick={() => setUseStarMode(true)}
+                      >
+                        {t("interviewPrep.mock.switchStar")}
+                      </button>
+                    ) : null}
+                  </div>
                 )}
               </>
             )}
-
-            <Button loading={mockLoading} onClick={handleSubmit}>
-              {t("interviewPrep.mock.submit")}
-            </Button>
-          </>
-        )}
-      </Modal>
+          </div>
+          <DrawerFooter>
+            {showResult && lastEvaluation ? (
+              sessionQueue.length > 0 ? (
+                <Button type="button" onClick={advanceSession}>
+                  {t("interviewPrep.mock.nextQuestion")}
+                </Button>
+              ) : (
+                <Button type="button" onClick={closeMockModal}>
+                  {t("interviewPrep.mock.done")}
+                </Button>
+              )
+            ) : (
+              <Button
+                type="button"
+                loading={mockLoading}
+                onClick={handleSubmit}
+              >
+                {t("interviewPrep.mock.submit")}
+              </Button>
+            )}
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
 
       <ProUpgradeModal
-        isOpen={upgradeReason != null}
-        onClose={() => setUpgradeReason(null)}
+        open={upgradeReason != null}
+        onOpenChange={(next) => {
+          if (!next) setUpgradeReason(null);
+        }}
         reason={upgradeReason ?? "mockDrills"}
       />
     </>

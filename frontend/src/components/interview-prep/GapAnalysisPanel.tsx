@@ -1,20 +1,25 @@
 "use client";
 
-import React from "react";
+// Data contract (READ-ONLY): InterviewPrepPlanDetail["gaps" | "compatibility"] from lib/interview-prep.
+
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { GapPriority, InterviewPrepPlanDetail } from "@/lib/interview-prep";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 interface GapAnalysisPanelProps {
   gaps?: InterviewPrepPlanDetail["gaps"];
   compatibility?: InterviewPrepPlanDetail["compatibility"];
 }
 
-const priorityClass: Record<GapPriority, string> = {
-  P1: "bg-red-100 text-red-800",
-  P2: "bg-amber-100 text-amber-800",
-  P3: "bg-gray-100 text-gray-700",
+const priorityVariant: Record<
+  GapPriority,
+  "destructive" | "warning" | "muted"
+> = {
+  P1: "destructive",
+  P2: "warning",
+  P3: "muted",
 };
 
 export default function GapAnalysisPanel({
@@ -33,54 +38,58 @@ export default function GapAnalysisPanel({
     .slice(0, 6);
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-5">
-      <h3 className="text-sm font-semibold text-dark mb-3 font-karla flex items-center gap-2">
-        <AlertTriangle className="h-4 w-4 text-amber-600" />
+    <Card className="space-y-3 p-5 shadow-none">
+      <h3 className="flex items-center gap-2 text-body-sm font-semibold text-foreground">
+        <AlertTriangle className="h-4 w-4 text-muted-foreground" aria-hidden />
         {t("interviewPrep.gaps.title")}
       </h3>
 
-      {compatibility && (
-        <div className="flex flex-wrap gap-4 mb-4 p-3 rounded-lg bg-gray-50 border border-gray-100">
+      {compatibility ? (
+        <div className="flex flex-wrap gap-6">
           <div>
-            <p className="text-xs text-main">{t("interviewPrep.gaps.cvFit")}</p>
-            <p className="text-lg font-bold text-dark">
+            <p className="text-caption text-muted-foreground">
+              {t("interviewPrep.gaps.cvFit")}
+            </p>
+            <p className="text-h2 font-semibold text-foreground">
               {compatibility.score}/10
             </p>
           </div>
-          {compatibility.matchedSkills.length > 0 && (
-            <div className="flex-1 min-w-[140px]">
-              <p className="text-xs text-main mb-1 flex items-center gap-1">
-                <CheckCircle2 className="h-3 w-3 text-green-600" />
+          {compatibility.matchedSkills.length > 0 ? (
+            <div className="min-w-[140px] flex-1">
+              <p className="mb-1 flex items-center gap-1 text-caption text-muted-foreground">
+                <CheckCircle2
+                  className="h-3 w-3 text-foreground"
+                  aria-hidden
+                />
                 {t("interviewPrep.gaps.matched")}
               </p>
-              <p className="text-xs text-dark line-clamp-2">
+              <p className="line-clamp-2 text-caption text-foreground">
                 {compatibility.matchedSkills.slice(0, 8).join(", ")}
               </p>
             </div>
-          )}
+          ) : null}
         </div>
-      )}
+      ) : null}
 
       {topGaps.length > 0 ? (
         <ul className="space-y-2">
           {topGaps.map((gap) => (
             <li
               key={gap.skill}
-              className="flex items-center justify-between gap-2 text-sm border border-gray-100 rounded-lg px-3 py-2">
-              <span className="text-dark font-medium">{gap.skill}</span>
-              <span
-                className={cn(
-                  "text-xs px-2 py-0.5 rounded-full flex-shrink-0",
-                  priorityClass[gap.priority],
-                )}>
+              className="flex items-center justify-between gap-2 text-body-sm"
+            >
+              <span className="font-medium text-foreground">{gap.skill}</span>
+              <Badge variant={priorityVariant[gap.priority]} className="shrink-0">
                 {gap.priority}
-              </span>
+              </Badge>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-main">{t("interviewPrep.gaps.empty")}</p>
+        <p className="text-body-sm text-muted-foreground">
+          {t("interviewPrep.gaps.empty")}
+        </p>
       )}
-    </div>
+    </Card>
   );
 }
