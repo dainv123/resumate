@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { X } from "lucide-react";
 import { Drawer as DrawerPrimitive } from "vaul";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +47,10 @@ const DrawerContent = React.forwardRef<
       {...props}
     >
       <div className="mx-auto mt-3 h-1.5 w-10 shrink-0 rounded-full bg-muted" />
+      <DrawerClose className="absolute right-3 top-3 rounded-md p-1.5 text-muted-foreground opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+        <X className="size-4" />
+        <span className="sr-only">Close</span>
+      </DrawerClose>
       {children}
     </DrawerPrimitive.Content>
   </DrawerPortal>
@@ -57,7 +62,10 @@ function DrawerHeader({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("grid gap-1.5 p-4 text-left", className)} {...props} />
+    <div
+      className={cn("grid gap-1.5 p-4 pr-12 text-left", className)}
+      {...props}
+    />
   );
 }
 
@@ -68,7 +76,7 @@ function DrawerFooter({
   return (
     <div
       className={cn(
-        "mt-auto flex flex-col gap-2 border-t border-border p-4",
+        "mt-auto flex flex-row flex-wrap items-center justify-end gap-2 border-t border-border p-4",
         className
       )}
       {...props}

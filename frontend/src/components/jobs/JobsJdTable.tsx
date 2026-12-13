@@ -17,6 +17,7 @@ import { TruncatedTooltip } from "@/components/ui/truncated-tooltip";
 import {
   buildJobTailorLink,
   jobApplicationStageBadgeVariant,
+  jobApplicationStageIcon,
   type JdListRow,
 } from "./jobs-derive";
 
@@ -99,7 +100,10 @@ export default function JobsJdTable({
                 </td>
                 <td className="px-3 py-2.5">
                   {app ? (
-                    <Badge variant={jobApplicationStageBadgeVariant(app.stage)}>
+                    <Badge
+                      variant={jobApplicationStageBadgeVariant(app.stage)}
+                      icon={jobApplicationStageIcon(app.stage)}
+                    >
                       {t(`jobs.application.stages.${app.stage}`)}
                     </Badge>
                   ) : (

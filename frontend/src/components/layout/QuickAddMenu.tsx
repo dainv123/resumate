@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import {
@@ -47,9 +47,13 @@ export default function QuickAddMenu() {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="primary" size="sm">
-            <Plus className="h-4 w-4" />
-            {t("shell.quickAdd.new")}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t("shell.quickAdd.new")}
+          >
+            <SquarePen />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

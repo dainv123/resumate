@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Save, X } from "lucide-react";
 import type { CV } from "@/lib/cv";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
@@ -56,21 +57,22 @@ export default function ProjectCvsDrawer({
             maxHeightClass="max-h-[50vh]"
           />
         </div>
-        <DrawerFooter className="flex-row justify-end gap-2 sm:flex-row">
+        <DrawerFooter>
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={loading}
           >
+            <X />
             {t("projectsGrid.sheet.cancel")}
           </Button>
           <Button
             type="button"
-            variant="primary"
             loading={loading}
             onClick={() => onConfirm(selectedIds)}
           >
+            <Save />
             {t("projectsGrid.sheet.save")}
           </Button>
         </DrawerFooter>

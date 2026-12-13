@@ -10,12 +10,16 @@ export const useCvs = () => {
   });
 };
 
-export const useCvsPaginated = (options: PaginationOptions = {}) => {
+export const useCvsPaginated = (
+  options: PaginationOptions = {},
+  queryOpts?: { enabled?: boolean }
+) => {
   return useQuery({
     queryKey: ["cvs", "paginated", options],
     queryFn: () => cvApi.getUserCvsPaginated(options),
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
     refetchOnWindowFocus: false, // Prevent refetch on window focus
+    enabled: queryOpts?.enabled,
   });
 };
 

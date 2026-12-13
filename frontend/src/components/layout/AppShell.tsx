@@ -13,6 +13,13 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import CommandPalette from "@/components/command/CommandPalette";
@@ -99,7 +106,7 @@ export default function AppShell({ children }: AppShellProps) {
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex min-h-screen bg-background text-foreground">
+      <div className="flex min-h-screen bg-background">
         <div className="hidden lg:fixed lg:inset-y-0 lg:z-40 lg:flex">
           <Sidebar
             collapsed={collapsed}
@@ -122,7 +129,7 @@ export default function AppShell({ children }: AppShellProps) {
 
         <div
           className={cn(
-            "flex min-h-screen flex-1 flex-col transition-[padding] duration-[var(--motion-base)] ease-out",
+            "flex min-h-screen flex-1 flex-col",
             collapsed ? "lg:pl-16" : "lg:pl-60"
           )}
         >
@@ -131,30 +138,25 @@ export default function AppShell({ children }: AppShellProps) {
             onOpenCommandPalette={() => setCommandOpen(true)}
           />
 
-          <main className="flex-1 px-4 py-4 lg:px-8 lg:py-8">
-            <div className="mx-auto w-full max-w-[1200px]">
-              {shellError && (
-                <div
-                  role="alert"
-                  className="mb-4 flex flex-col gap-3 rounded-md border border-destructive/30 bg-destructive/5 p-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div>
-                    <p className="text-h3 text-foreground">
-                      {t("shell.errorTitle")}
-                    </p>
-                    <p className="text-body-sm text-muted-foreground">
-                      {t("shell.errorBody")}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => window.location.reload()}
-                  >
-                    {t("shell.retry")}
-                  </Button>
-                </div>
-              )}
+          <main className="flex-1 p-4 md:p-6 lg:p-8">
+            <div className="mx-auto w-full max-w-6xl space-y-6">
+              {shellError ? (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{t("shell.errorTitle")}</CardTitle>
+                    <CardDescription>{t("shell.errorBody")}</CardDescription>
+                  </CardHeader>
+                  <CardFooter>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => window.location.reload()}
+                    >
+                      {t("shell.retry")}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              ) : null}
               {children}
             </div>
           </main>

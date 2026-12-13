@@ -4,7 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eye, ExternalLink, FileText } from "lucide-react";
+import {
+  Building2,
+  Eye,
+  ExternalLink,
+  FileText,
+  MapPin,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import type { CV, CvCoverLetter, CvMatchingAnalysis } from "@/lib/cv";
 import {
@@ -22,6 +29,14 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { TruncatedTooltip } from "@/components/ui/truncated-tooltip";
 import type { JobsDetailPayload } from "./JobsDetailDrawer";
 import {
@@ -30,8 +45,12 @@ import {
   cvCandidatesForJd,
   JOB_APPLICATION_STAGES,
   jobApplicationStageBadgeVariant,
+  jobApplicationStageIcon,
   type JdListRow,
 } from "./jobs-derive";
+
+/** Radix SelectItem forbids empty string — map optional CV “none”. */
+const CV_SELECT_NONE = "__none__";
 
 type JobsJdDetailDrawerProps = {
   row: JdListRow | null;
@@ -162,89 +181,101 @@ export default function JobsJdDetailDrawer({
           <DrawerTitle>{row?.title ?? t("jobs.detail.jd")}</DrawerTitle>
         </DrawerHeader>
         {row && artifacts ? (
-          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-2">
-            <dl className="grid gap-2 text-body-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-muted-foreground">
-                  {t("jobs.addDrawer.company")}
-                </dt>
-                <dd className="text-foreground">{row.company || "-"}</dd>
-              </div>
-              <div>
-                <dt className="text-muted-foreground">
-                  {t("jobs.addDrawer.location")}
-                </dt>
-                <dd className="text-foreground">{row.location || "-"}</dd>
-              </div>
-            </dl>
-            <div>
-              <p className="mb-1 text-body-sm text-muted-foreground">
-                {t("jobs.addDrawer.description")}
-              </p>
-              <pre className="max-h-40 overflow-y-auto whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-3 text-body-sm text-foreground">
-                {row.description}
-              </pre>
+          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-2">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <Building2
+                  className="size-3.5 shrink-0"
+                  aria-hidden
+                />
+                <span className="truncate text-foreground">
+                  {row.company || "-"}
+                </span>
+                <span className="sr-only">{t("jobs.addDrawer.company")}</span>
+              </span>
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <MapPin className="size-3.5 shrink-0" aria-hidden />
+                <span className="truncate text-foreground">
+                  {row.location || "-"}
+                </span>
+                <span className="sr-only">{t("jobs.addDrawer.location")}</span>
+              </span>
             </div>
 
             <section className="space-y-3 rounded-md border border-border p-3">
-              <h3 className="text-body font-medium text-foreground">
+              <h3 className="text-base font-semibold tracking-tight text-foreground">
                 {t("jobs.application.title")}
               </h3>
               {application ? (
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <Badge
-                    variant={jobApplicationStageBadgeVariant(application.stage)}
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="jobs-application-stage"
+                    className="text-caption text-muted-foreground"
                   >
-                    {t(`jobs.application.stages.${application.stage}`)}
-                  </Badge>
-                  <div className="min-w-0 flex-1">
-                    <label
-                      htmlFor="jobs-application-stage"
-                      className="mb-1 block text-caption text-muted-foreground"
+                    {t("jobs.application.stage")}
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <Badge
+                      variant={jobApplicationStageBadgeVariant(
+                        application.stage
+                      )}
+                      icon={jobApplicationStageIcon(application.stage)}
+                      className="shrink-0"
                     >
-                      {t("jobs.application.stage")}
-                    </label>
-                    <select
-                      id="jobs-application-stage"
-                      className="h-9 w-full rounded-md border border-border bg-background px-3 text-body-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                      {t(`jobs.application.stages.${application.stage}`)}
+                    </Badge>
+                    <Select
                       value={application.stage}
                       disabled={mutating}
-                      onChange={(e) => void handleStageChange(e.target.value)}
+                      onValueChange={(value) => void handleStageChange(value)}
                     >
-                      {JOB_APPLICATION_STAGES.map((stage) => (
-                        <option key={stage} value={stage}>
-                          {t(`jobs.application.stages.${stage}`)}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger
+                        id="jobs-application-stage"
+                        className="min-w-0 flex-1"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="z-[60]">
+                        {JOB_APPLICATION_STAGES.map((stage) => (
+                          <SelectItem key={stage} value={stage}>
+                            {t(`jobs.application.stages.${stage}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {cvCandidates.length > 0 ? (
-                    <div>
-                      <label
+                    <div className="space-y-1">
+                      <Label
                         htmlFor="jobs-application-cv"
-                        className="mb-1 block text-caption text-muted-foreground"
+                        className="text-caption text-muted-foreground"
                       >
                         {t("jobs.application.cvOptional")}
-                      </label>
-                      <select
-                        id="jobs-application-cv"
-                        className="h-9 w-full rounded-md border border-border bg-background px-3 text-body-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-                        value={cvId}
+                      </Label>
+                      <Select
+                        value={cvId || CV_SELECT_NONE}
                         disabled={mutating}
-                        onChange={(e) => setCvId(e.target.value)}
+                        onValueChange={(value) =>
+                          setCvId(value === CV_SELECT_NONE ? "" : value)
+                        }
                       >
-                        <option value="">
-                          {t("jobs.application.cvNone")}
-                        </option>
-                        {cvCandidates.map((cv) => (
-                          <option key={cv.id} value={cv.id}>
-                            {cv.originalFileName}
-                          </option>
-                        ))}
-                      </select>
+                        <SelectTrigger id="jobs-application-cv">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="z-[60]">
+                          <SelectItem value={CV_SELECT_NONE}>
+                            {t("jobs.application.cvNone")}
+                          </SelectItem>
+                          {cvCandidates.map((cv) => (
+                            <SelectItem key={cv.id} value={cv.id}>
+                              {cv.originalFileName}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   ) : null}
                   <Button
@@ -260,7 +291,7 @@ export default function JobsJdDetailDrawer({
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-body font-medium text-foreground">
+              <h3 className="text-base font-semibold tracking-tight text-foreground">
                 {t("jobs.jdDetail.tailored", {
                   count: artifacts.tailored.length,
                 })}
@@ -309,7 +340,7 @@ export default function JobsJdDetailDrawer({
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-body font-medium text-foreground">
+              <h3 className="text-base font-semibold tracking-tight text-foreground">
                 {t("jobs.jdDetail.analyses", {
                   count: artifacts.analyses.length,
                 })}
@@ -378,7 +409,7 @@ export default function JobsJdDetailDrawer({
             </section>
 
             <section className="space-y-2">
-              <h3 className="text-body font-medium text-foreground">
+              <h3 className="text-base font-semibold tracking-tight text-foreground">
                 {t("jobs.jdDetail.letters", {
                   count: artifacts.letters.length,
                 })}
@@ -448,20 +479,29 @@ export default function JobsJdDetailDrawer({
                 </ul>
               )}
             </section>
+
+            <section className="space-y-2">
+              <h3 className="text-base font-semibold tracking-tight text-foreground">
+                {t("jobs.addDrawer.description")}
+              </h3>
+              <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-3 text-body-sm text-foreground">
+                {row.description}
+              </pre>
+            </section>
           </div>
         ) : null}
-        <DrawerFooter className="flex-row justify-end gap-2 sm:flex-row">
+        <DrawerFooter>
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
           >
+            <X />
             {t("jobs.detail.close")}
           </Button>
           {row ? (
             <Button
               type="button"
-              variant="primary"
               onClick={() => {
                 onOpenChange(false);
                 router.push(
@@ -472,6 +512,7 @@ export default function JobsJdDetailDrawer({
                 );
               }}
             >
+              <ExternalLink />
               {t("jobs.row.openTailor")}
             </Button>
           ) : null}

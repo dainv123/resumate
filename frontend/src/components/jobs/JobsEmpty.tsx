@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase } from "lucide-react";
+import { Briefcase, Plus } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 
@@ -21,6 +21,7 @@ export default function JobsEmpty({ onAdd }: JobsEmptyProps) {
         </p>
       </div>
       <Button type="button" variant="primary" onClick={onAdd}>
+        <Plus aria-hidden />
         {t("jobs.empty.cta")}
       </Button>
     </div>

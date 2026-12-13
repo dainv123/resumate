@@ -9,6 +9,7 @@ import type { TemplateConfig } from "@/types/cv.types";
 import { cvApi } from "@/lib/cv";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import CvViewDeleteDialog from "./CvViewDeleteDialog";
 import CvViewJobDrawer from "./CvViewJobDrawer";
@@ -127,35 +128,34 @@ export default function CvViewPage() {
 
   if (isError || (!isLoading && !cv)) {
     return (
-      <div className="mx-auto max-w-7xl space-y-4 px-4 py-6 sm:px-6 lg:px-8">
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 text-card-foreground"
-        >
-          <p className="text-body text-foreground">{t("cvView.error")}</p>
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => refetch()}
-            >
-              {t("cvView.retry")}
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/dashboard/cv">{t("cvView.backToCvs")}</Link>
-            </Button>
-          </div>
-        </div>
+      <div className="space-y-4">
+        <Card role="alert">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <p className="text-sm">{t("cvView.error")}</p>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => refetch()}
+              >
+                {t("cvView.retry")}
+              </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/dashboard/cv">{t("cvView.backToCvs")}</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
         {error instanceof Error ? (
-          <p className="text-body-sm text-muted-foreground">{error.message}</p>
+          <p className="text-sm text-muted-foreground">{error.message}</p>
         ) : null}
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 pb-6 pt-2 sm:px-6 lg:px-8">
+    <div className="space-y-4">
       <CvViewToolbar
         cvId={id}
         filename={cv?.originalFileName}
@@ -174,7 +174,7 @@ export default function CvViewPage() {
       />
 
       {isLoading || !cv ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <PreviewSkeleton />
           </div>
@@ -186,7 +186,7 @@ export default function CvViewPage() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="order-2 lg:order-1 lg:col-span-2">
             <CvViewPreview cv={cv} />
           </div>

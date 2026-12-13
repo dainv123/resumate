@@ -2,7 +2,17 @@
 
 import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { LucideIcon } from "lucide-react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  Ban,
+  CheckCircle2,
+  Circle,
+  CircleDot,
+  Info,
+  Tag,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
@@ -36,14 +46,41 @@ const badgeVariants = cva(
   }
 );
 
+type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
+
+/** Default leading icon per variant — every Badge shows a prefix icon. */
+const VARIANT_ICONS: Record<BadgeVariant, LucideIcon> = {
+  default: Circle,
+  secondary: CircleDot,
+  destructive: AlertCircle,
+  outline: Tag,
+  neutral: CircleDot,
+  info: Info,
+  warning: AlertTriangle,
+  success: CheckCircle2,
+  muted: Ban,
+};
+
 export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof badgeVariants> {
-  /** Optional leading icon (a11y: decorative; label stays in children). */
-  icon?: LucideIcon;
+  /** Leading icon (defaults to variant icon). Pass `null` to hide. */
+  icon?: LucideIcon | null;
 }
 
-function Badge({ className, variant, icon: Icon, children, ...props }: BadgeProps) {
+function Badge({
+  className,
+  variant,
+  icon,
+  children,
+  ...props
+}: BadgeProps) {
+  const resolvedVariant = variant ?? "secondary";
+  const Icon =
+    icon === null
+      ? null
+      : icon ?? VARIANT_ICONS[resolvedVariant];
+
   return (
     <div className={cn(badgeVariants({ variant }), className)} {...props}>
       {Icon ? <Icon className="h-3 w-3 shrink-0" aria-hidden /> : null}
@@ -52,4 +89,4 @@ function Badge({ className, variant, icon: Icon, children, ...props }: BadgeProp
   );
 }
 
-export { Badge, badgeVariants };
+export { Badge, badgeVariants, VARIANT_ICONS };

@@ -1,11 +1,13 @@
 @import "tailwindcss";
 
-/* Design tokens — docs/v2/design/DESIGN_TOKENS.md (shadcn HSL) */
+/* Design tokens — docs/v2/design/DESIGN_TOKENS.md (shadcn new-york / neutral HSL) */
 :root {
   --background: 0 0% 100%;
   --foreground: 240 10% 3.9%;
   --card: 0 0% 100%;
   --card-foreground: 240 10% 3.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 3.9%;
   --muted: 240 4.8% 95.9%;
   --muted-foreground: 240 3.8% 46.1%;
   --border: 240 5.9% 90%;
@@ -19,22 +21,39 @@
   --accent-foreground: 240 5.9% 10%;
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
+  --chart-1: 12 76% 61%;
+  --chart-2: 173 58% 39%;
+  --chart-3: 197 37% 24%;
+  --chart-4: 43 74% 66%;
+  --chart-5: 27 87% 67%;
+  --sidebar: 0 0% 98%;
+  --sidebar-foreground: 240 10% 3.9%;
+  --sidebar-primary: 240 5.9% 10%;
+  --sidebar-primary-foreground: 0 0% 98%;
+  --sidebar-accent: 240 4.8% 95.9%;
+  --sidebar-accent-foreground: 240 5.9% 10%;
+  --sidebar-border: 240 5.9% 90%;
+  --sidebar-ring: 240 5.9% 10%;
   --stage-applied: 240 5% 64%;
   --stage-screening: 221 83% 53%;
   --stage-interview: 38 92% 50%;
   --stage-offer: 142 71% 45%;
   --stage-closed: 240 3.8% 46.1%;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  /* shadcn radius scale — single source */
+  --radius: 0.625rem;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
   --motion-fast: 120ms;
   --motion-base: 200ms;
   --motion-slow: 300ms;
   --row-height: 40px;
   --row-pad: 0.625rem;
-  --font-sans: "Geist Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), "Geist Sans", ui-sans-serif, system-ui,
+    sans-serif;
 
-  /* Legacy portfolio vars (keep until content screens migrate) */
+  /* Legacy portfolio vars (utilities .font-karla / .font-inter only) */
   --main-color: #55527c;
   --dark-color: #130f49;
   --yellow-color: #ff972d;
@@ -50,6 +69,8 @@
   --foreground: 0 0% 98%;
   --card: 240 10% 3.9%;
   --card-foreground: 0 0% 98%;
+  --popover: 240 10% 3.9%;
+  --popover-foreground: 0 0% 98%;
   --muted: 240 3.7% 15.9%;
   --muted-foreground: 240 5% 64.9%;
   --border: 240 3.7% 15.9%;
@@ -63,6 +84,19 @@
   --accent-foreground: 0 0% 98%;
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 0 0% 98%;
+  --chart-1: 220 70% 50%;
+  --chart-2: 160 60% 45%;
+  --chart-3: 30 80% 55%;
+  --chart-4: 280 65% 60%;
+  --chart-5: 340 75% 55%;
+  --sidebar: 240 5.9% 10%;
+  --sidebar-foreground: 0 0% 98%;
+  --sidebar-primary: 224.3 76.3% 48%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 240 3.7% 15.9%;
+  --sidebar-accent-foreground: 0 0% 98%;
+  --sidebar-border: 240 3.7% 15.9%;
+  --sidebar-ring: 240 4.9% 83.9%;
   --stage-applied: 240 5% 64%;
   --stage-screening: 217 91% 60%;
   --stage-interview: 43 96% 56%;
@@ -81,6 +115,8 @@ html[data-density="compact"] {
   --color-foreground: hsl(var(--foreground));
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
   --color-border: hsl(var(--border));
@@ -94,6 +130,19 @@ html[data-density="compact"] {
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
   --color-stage-applied: hsl(var(--stage-applied));
   --color-stage-screening: hsl(var(--stage-screening));
   --color-stage-interview: hsl(var(--stage-interview));
@@ -102,67 +151,42 @@ html[data-density="compact"] {
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
   --font-sans: var(--font-sans);
 }
 
-/* Portfolio Theme Variables (legacy block retained above in :root) */
-
-/* Base Styles */
-html {
-  overflow-x: hidden;
-  padding: 0;
-  margin: 0;
-  font-family: var(--font-karla);
-}
-
-body {
-  font-family: var(--font-sans), var(--font-karla);
-  font-size: 14px;
-  line-height: 20px;
-  letter-spacing: 0;
-  word-wrap: break-word;
-  font-weight: 400;
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Global Typography Reset */
-* {
-  box-sizing: border-box;
-}
-
-/* Consistent Font Family for all elements */
-input,
-textarea,
-select,
-button {
-  font-family: var(--font-karla);
-}
-
-/* Enhanced Focus Styles */
-*:focus {
-  outline: none;
-}
-/* */
-
-/* Button Styles */
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-/*
-  Legacy portfolio `a { color: #a5a6ff }` and `h* { color: #130f49 }` were
-  unlayered and beat Tailwind utilities → lavender nav + unreadable primary CTAs.
-  Keep sizes for legacy marketing pages; color inherits from tokens / utilities.
-*/
+/* Base — shadcn scaffold + DESIGN_TOKENS body scale */
 @layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    overflow-x: hidden;
+    padding: 0;
+    margin: 0;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    /* DESIGN_TOKENS body — avoid @apply text-body (Tailwind v4 @apply) */
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    letter-spacing: 0;
+    word-wrap: break-word;
+    overflow-x: hidden;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
+  }
+
   a {
     color: inherit;
     text-decoration: none;
@@ -175,29 +199,57 @@ button:disabled {
   h5,
   h6 {
     color: inherit;
-    font-weight: 700;
+    font-family: inherit;
+    font-weight: 600;
     line-height: 1.3;
-    font-family: var(--font-inter);
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  *:focus {
+    outline: none;
   }
 }
 
-h1 {
+/*
+  Legacy marketing / portfolio heading sizes — opt-in only.
+  Do not apply globally (breaks dashboard density vs shadcn docs).
+*/
+.portfolio-legacy h1 {
   font-size: 45px;
+  font-family: var(--font-inter);
+  font-weight: 700;
 }
-h2 {
+.portfolio-legacy h2 {
   font-size: 36px;
+  font-family: var(--font-inter);
+  font-weight: 700;
 }
-h3 {
+.portfolio-legacy h3 {
   font-size: 30px;
+  font-family: var(--font-inter);
+  font-weight: 700;
 }
-h4 {
+.portfolio-legacy h4 {
   font-size: 24px;
+  font-family: var(--font-inter);
+  font-weight: 700;
 }
-h5 {
+.portfolio-legacy h5 {
   font-size: 20px;
+  font-family: var(--font-inter);
+  font-weight: 700;
 }
-h6 {
+.portfolio-legacy h6 {
   font-size: 16px;
+  font-family: var(--font-inter);
+  font-weight: 700;
 }
 
 /* Color Classes */
@@ -274,13 +326,16 @@ h6 {
   border-color: var(--yellow-color);
 }
 
-/* Button Styles */
-.elisc_tm_button {
+/*
+  Legacy portfolio marketing styles — ONLY under .portfolio-legacy.
+  Never apply globally (fights shadcn dashboard density).
+*/
+.portfolio-legacy .elisc_tm_button {
   width: 100%;
   float: left;
 }
 
-.elisc_tm_button a {
+.portfolio-legacy .elisc_tm_button a {
   color: #fff;
   background-color: #130f49;
   display: inline-block;
@@ -292,23 +347,22 @@ h6 {
   text-decoration: none;
 }
 
-.elisc_tm_button a:hover {
+.portfolio-legacy .elisc_tm_button a:hover {
   background-color: transparent;
   color: #55527c;
 }
 
-.elisc_tm_button[data-style="border"] a {
+.portfolio-legacy .elisc_tm_button[data-style="border"] a {
   background-color: transparent;
   color: #55527c;
 }
 
-.elisc_tm_button[data-style="border"] a:hover {
+.portfolio-legacy .elisc_tm_button[data-style="border"] a:hover {
   background-color: #130f49;
   color: #fff;
 }
 
-/* Card Styles */
-.portfolio-card {
+.portfolio-legacy .portfolio-card {
   background-color: #fff;
   border: 1px solid #f9fafc;
   border-radius: 4px;
@@ -319,208 +373,166 @@ h6 {
   width: 100%;
 }
 
-.portfolio-card:hover {
+.portfolio-legacy .portfolio-card:hover {
   transform: translateY(-5px);
 }
 
-/* Section Backgrounds */
-.section-bg-light {
+.portfolio-legacy .section-bg-light {
   background-color: #effbf8;
 }
 
-.section-bg-blue {
+.portfolio-legacy .section-bg-blue {
   background-color: #f3f9ff;
 }
 
-.section-bg-pink {
+.portfolio-legacy .section-bg-pink {
   background-color: #fff5f6;
 }
 
-.section-bg-green {
+.portfolio-legacy .section-bg-green {
   background-color: #e9f9ff;
 }
 
-/* Responsive Design */
 @media (max-width: 1600px) {
-  body {
+  .portfolio-legacy {
     font-size: 16px;
     line-height: 30px;
   }
-
-  h1 {
+  .portfolio-legacy h1 {
     font-size: 40px;
   }
-  h2 {
+  .portfolio-legacy h2 {
     font-size: 32px;
   }
-  h3 {
+  .portfolio-legacy h3 {
     font-size: 26px;
   }
 }
 
 @media (max-width: 1040px) {
-  .portfolio-card {
+  .portfolio-legacy .portfolio-card {
     padding: 40px 30px;
   }
 }
 
 @media (max-width: 768px) {
-  body {
+  .portfolio-legacy {
     font-size: 14px;
     line-height: 24px;
   }
-
-  h1 {
+  .portfolio-legacy h1 {
     font-size: 35px;
   }
-  h2 {
+  .portfolio-legacy h2 {
     font-size: 28px;
   }
-  h3 {
+  .portfolio-legacy h3 {
     font-size: 24px;
   }
-
-  .portfolio-card {
+  .portfolio-legacy .portfolio-card {
     padding: 30px 20px;
   }
 
-  /* Mobile-specific styles */
   .mobile-header-height {
-    height: 115px; /* Actual mobile header height */
+    height: 115px;
   }
-
   .mobile-header-height-with-user {
-    height: 115px; /* Height when user info bar is shown */
+    height: 115px;
   }
-
-  /* Ensure proper spacing for mobile */
   .mobile-content-padding {
-    padding-top: 115px; /* Space for fixed mobile header */
+    padding-top: 115px;
   }
-
   .mobile-content-padding-with-user {
-    padding-top: 115px; /* Space when user info bar is shown */
+    padding-top: 115px;
   }
-
-  /* Mobile navigation improvements */
   .mobile-nav-item {
     padding: 12px 16px;
-    font-size: 16px; /* Larger touch targets */
+    font-size: 16px;
   }
-
-  /* Mobile button improvements */
   .mobile-button {
-    min-height: 44px; /* iOS recommended touch target */
+    min-height: 44px;
     padding: 12px 24px;
   }
-
-  /* Mobile form improvements */
   .mobile-input {
-    font-size: 16px; /* Prevents zoom on iOS */
+    font-size: 16px;
     padding: 12px 16px;
   }
-
-  /* Mobile card adjustments */
   .mobile-card {
     margin: 8px;
     border-radius: 8px;
   }
-
-  /* Mobile grid adjustments */
   .mobile-grid {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-
-  /* Mobile text adjustments */
   .mobile-text-sm {
     font-size: 14px;
     line-height: 20px;
   }
-
   .mobile-text-lg {
     font-size: 18px;
     line-height: 24px;
   }
-
-  /* Mobile spacing utilities */
   .mobile-p-4 {
     padding: 16px;
   }
-
   .mobile-p-6 {
     padding: 24px;
   }
-
   .mobile-m-4 {
     margin: 16px;
   }
-
   .mobile-m-6 {
     margin: 24px;
   }
 }
 
-/* Tablet styles */
 @media (max-width: 1024px) and (min-width: 769px) {
-  .portfolio-card {
+  .portfolio-legacy .portfolio-card {
     padding: 35px 25px;
   }
-
-  /* Tablet grid adjustments */
   .tablet-grid-2 {
     grid-template-columns: repeat(2, 1fr);
     gap: 20px;
   }
-
-  /* Tablet spacing */
   .tablet-p-6 {
     padding: 24px;
   }
 }
 
-/* Mobile landscape and small tablets */
 @media (max-width: 896px) and (orientation: landscape) {
   .mobile-landscape-header {
-    height: 50px; /* Smaller header for landscape */
+    height: 50px;
   }
-
   .mobile-landscape-content {
     padding-top: 50px;
   }
 }
 
-/* Extra small mobile devices */
 @media (max-width: 480px) {
-  body {
+  .portfolio-legacy {
     font-size: 13px;
     line-height: 22px;
   }
-
-  h1 {
+  .portfolio-legacy h1 {
     font-size: 28px;
   }
-  h2 {
+  .portfolio-legacy h2 {
     font-size: 24px;
   }
-  h3 {
+  .portfolio-legacy h3 {
     font-size: 20px;
   }
-
-  .portfolio-card {
+  .portfolio-legacy .portfolio-card {
     padding: 20px 15px;
   }
-
-  /* Extra small mobile adjustments */
   .xs-mobile-p-3 {
     padding: 12px;
   }
-
   .xs-mobile-text-sm {
     font-size: 12px;
     line-height: 18px;
   }
-
   .xs-mobile-button {
     min-height: 40px;
     padding: 10px 20px;
@@ -620,489 +632,12 @@ h6 {
   animation: expandHeight 0.3s ease-out;
 }
 
-/* Consistent Input Styles */
+/* Legacy form helpers — prefer components/ui/Input; tokens only if still used */
 .input-base {
-  @apply w-full flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:shadow-sm transition-all hover:border-gray-400;
-  /* @apply text-sm text-gray-900 placeholder-gray-400;
-  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
-  @apply disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed;
-  @apply transition-colors; */
+  @apply w-full flex-1 rounded-md border border-input bg-background px-3 py-2 text-foreground transition-colors placeholder:text-muted-foreground hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
 }
 
 .textarea-base {
-  @apply block w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 focus:shadow-sm transition-all hover:border-gray-400 resize-none;
-  /* @apply text-sm text-gray-900 placeholder-gray-400;
-  @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
-  @apply disabled:bg-gray-50 disabled:text-gray-500 disabled:cursor-not-allowed;
-  @apply transition-colors resize-none; */
+  @apply block w-full resize-none rounded-md border border-input bg-background px-3 py-2 text-foreground transition-colors placeholder:text-muted-foreground hover:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
 }
 
-/* ========================================
-   DARK MODE STYLES
-   ======================================== */
-
-/* Dark Mode Variables */
-.dark {
-  --main-color: #e2e8f0;
-  --dark-color: #f8fafc;
-  --yellow-color: #fbbf24;
-  --blue-color: #60a5fa;
-  --white-color: #1e293b;
-
-  /* Background colors - Improved contrast */
-  --bg-primary: #0f172a;
-  --bg-secondary: #1e293b;
-  --bg-tertiary: #334155;
-  --bg-quaternary: #475569;
-
-  /* Text colors - Better readability */
-  --text-primary: #f8fafc;
-  --text-secondary: #e2e8f0;
-  --text-tertiary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-disabled: #64748b;
-
-  /* Border colors - Subtle but visible */
-  --border-color: #334155;
-  --border-color-light: #475569;
-  --border-color-hover: #64748b;
-
-  /* Surface colors for cards and modals */
-  --surface-primary: #1e293b;
-  --surface-secondary: #334155;
-  --surface-tertiary: #475569;
-
-  /* Shadow colors */
-  --shadow-color: rgba(0, 0, 0, 0.4);
-  --shadow-color-light: rgba(0, 0, 0, 0.2);
-}
-
-/* Dark Mode Global Styles */
-.dark body {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-}
-
-.dark h1,
-.dark h2,
-.dark h3,
-.dark h4,
-.dark h5,
-.dark h6 {
-  color: var(--text-primary);
-}
-
-.dark a {
-  color: var(--blue-color);
-}
-
-.dark a:hover {
-  color: var(--yellow-color);
-}
-
-/* Dark Mode Component Styles */
-.dark .bg-white {
-  background-color: var(--surface-primary) !important;
-}
-
-.dark .bg-gray-50 {
-  background-color: var(--surface-secondary) !important;
-}
-
-.dark .bg-gray-100 {
-  background-color: var(--surface-tertiary) !important;
-}
-
-.dark .bg-gray-200 {
-  background-color: var(--bg-quaternary) !important;
-}
-
-.dark .text-gray-900 {
-  color: var(--text-primary) !important;
-}
-
-.dark .text-gray-800 {
-  color: var(--text-primary) !important;
-}
-
-.dark .text-gray-700 {
-  color: var(--text-secondary) !important;
-}
-
-.dark .text-gray-600 {
-  color: var(--text-tertiary) !important;
-}
-
-.dark .text-gray-500 {
-  color: var(--text-muted) !important;
-}
-
-.dark .text-gray-400 {
-  color: var(--text-disabled) !important;
-}
-
-.dark .border-gray-200 {
-  border-color: var(--border-color) !important;
-}
-
-.dark .border-gray-300 {
-  border-color: var(--border-color-light) !important;
-}
-
-.dark .border-gray-400 {
-  border-color: var(--border-color-hover) !important;
-}
-
-/* Dark mode hover states */
-.dark .hover\:bg-gray-50:hover {
-  background-color: var(--surface-secondary) !important;
-}
-
-.dark .hover\:bg-gray-100:hover {
-  background-color: var(--surface-tertiary) !important;
-}
-
-.dark .hover\:border-gray-400:hover {
-  border-color: var(--border-color-hover) !important;
-}
-
-/* Dark mode focus states */
-.dark .focus\:border-blue-500:focus {
-  border-color: var(--blue-color) !important;
-}
-
-.dark .focus\:ring-blue-500:focus {
-  --tw-ring-color: var(--blue-color) !important;
-}
-
-.dark input,
-.dark textarea,
-.dark select {
-  background-color: var(--surface-secondary);
-  color: var(--text-primary);
-  border-color: var(--border-color);
-}
-
-.dark input::placeholder,
-.dark textarea::placeholder {
-  color: var(--text-muted);
-}
-
-.dark input:focus,
-.dark textarea:focus,
-.dark select:focus {
-  background-color: var(--surface-primary);
-  border-color: var(--blue-color);
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
-}
-
-.dark .portfolio-card {
-  background-color: var(--surface-primary);
-  border-color: var(--border-color);
-  box-shadow: var(--shadow-color-light) 0 10px 15px -3px,
-    var(--shadow-color) 0 4px 6px -2px;
-}
-
-.dark .portfolio-card:hover {
-  box-shadow: var(--shadow-color) 0 20px 25px -5px,
-    var(--shadow-color-light) 0 10px 10px -5px;
-  border-color: var(--border-color-light);
-}
-
-.dark .input-base {
-  background-color: var(--surface-secondary);
-  color: var(--text-primary);
-  border-color: var(--border-color);
-}
-
-.dark .input-base:hover {
-  background-color: var(--surface-tertiary);
-  border-color: var(--border-color-hover);
-}
-
-.dark .input-base:focus {
-  background-color: var(--surface-primary);
-  border-color: var(--blue-color);
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
-}
-
-.dark .textarea-base {
-  background-color: var(--surface-secondary);
-  color: var(--text-primary);
-  border-color: var(--border-color);
-}
-
-.dark .textarea-base:hover {
-  background-color: var(--surface-tertiary);
-  border-color: var(--border-color-hover);
-}
-
-.dark .textarea-base:focus {
-  background-color: var(--surface-primary);
-  border-color: var(--blue-color);
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
-}
-
-/* Dark mode button styles */
-.dark .elisc_tm_button a {
-  background-color: var(--blue-color);
-  border-color: var(--blue-color);
-  color: var(--bg-primary);
-}
-
-.dark .elisc_tm_button a:hover {
-  background-color: transparent;
-  color: var(--blue-color);
-  border-color: var(--blue-color);
-}
-
-.dark .elisc_tm_button[data-style="border"] a {
-  background-color: transparent;
-  color: var(--blue-color);
-  border-color: var(--blue-color);
-}
-
-.dark .elisc_tm_button[data-style="border"] a:hover {
-  background-color: var(--blue-color);
-  color: var(--bg-primary);
-}
-
-/* Dark mode section backgrounds */
-.dark .section-bg-light {
-  background-color: var(--surface-secondary);
-}
-
-.dark .section-bg-blue {
-  background-color: rgba(96, 165, 250, 0.05);
-}
-
-.dark .section-bg-pink {
-  background-color: rgba(251, 191, 36, 0.05);
-}
-
-.dark .section-bg-green {
-  background-color: rgba(96, 165, 250, 0.05);
-}
-
-/* Dark mode interactive cards */
-.dark .interactive-card {
-  background-color: var(--surface-primary);
-  border-color: var(--border-color);
-}
-
-.dark .interactive-card:hover {
-  background-color: var(--surface-secondary);
-  border-color: var(--border-color-light);
-  box-shadow: var(--shadow-color-light) 0 4px 6px -1px,
-    var(--shadow-color) 0 2px 4px -1px;
-}
-
-.dark .interactive-card:focus-within {
-  border-color: var(--blue-color);
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
-}
-
-/* ========================================
-   DARK MODE UTILITIES & IMPROVEMENTS
-   ======================================== */
-
-/* Better contrast for text elements */
-.dark .text-gray-900 {
-  color: var(--text-primary) !important;
-}
-
-.dark .text-gray-800 {
-  color: var(--text-primary) !important;
-}
-
-.dark .text-gray-700 {
-  color: var(--text-secondary) !important;
-}
-
-.dark .text-gray-600 {
-  color: var(--text-tertiary) !important;
-}
-
-.dark .text-gray-500 {
-  color: var(--text-muted) !important;
-}
-
-.dark .text-gray-400 {
-  color: var(--text-disabled) !important;
-}
-
-/* Improved button contrast */
-.dark .btn-primary {
-  background-color: var(--blue-color);
-  color: var(--bg-primary);
-  border-color: var(--blue-color);
-}
-
-.dark .btn-primary:hover {
-  background-color: var(--blue-color);
-  opacity: 0.9;
-  color: var(--bg-primary);
-}
-
-.dark .btn-secondary {
-  background-color: var(--surface-secondary);
-  color: var(--text-primary);
-  border-color: var(--border-color);
-}
-
-.dark .btn-secondary:hover {
-  background-color: var(--surface-tertiary);
-  border-color: var(--border-color-hover);
-}
-
-/* Improved card contrast */
-.dark .card {
-  background-color: var(--surface-primary);
-  border-color: var(--border-color);
-  box-shadow: var(--shadow-color-light) 0 1px 3px 0,
-    var(--shadow-color) 0 1px 2px 0;
-}
-
-.dark .card:hover {
-  box-shadow: var(--shadow-color) 0 4px 6px -1px,
-    var(--shadow-color-light) 0 2px 4px -1px;
-}
-
-/* Improved table styles */
-.dark table {
-  background-color: var(--surface-primary);
-  color: var(--text-primary);
-}
-
-.dark th {
-  background-color: var(--surface-secondary);
-  color: var(--text-primary);
-  border-color: var(--border-color);
-}
-
-.dark td {
-  border-color: var(--border-color);
-  color: var(--text-secondary);
-}
-
-.dark tr:hover {
-  background-color: var(--surface-secondary);
-}
-
-/* Improved dropdown and select styles */
-.dark select {
-  background-color: var(--surface-secondary);
-  color: var(--text-primary);
-  border-color: var(--border-color);
-}
-
-.dark select:focus {
-  background-color: var(--surface-primary);
-  border-color: var(--blue-color);
-}
-
-/* Improved scrollbar for dark mode */
-.dark ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.dark ::-webkit-scrollbar-track {
-  background: var(--surface-secondary);
-}
-
-.dark ::-webkit-scrollbar-thumb {
-  background: var(--border-color-hover);
-  border-radius: 4px;
-}
-
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
-}
-
-/* Improved focus indicators */
-.dark *:focus-visible {
-  outline: 2px solid var(--blue-color);
-  outline-offset: 2px;
-}
-
-/* Improved link styles */
-.dark a {
-  color: var(--blue-color);
-}
-
-.dark a:hover {
-  color: var(--yellow-color);
-  text-decoration: none;
-}
-
-.dark a:visited {
-  color: var(--blue-color);
-  opacity: 0.8;
-}
-
-/* Improved code blocks */
-.dark code {
-  background-color: var(--surface-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-}
-
-.dark pre {
-  background-color: var(--surface-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-}
-
-.dark pre code {
-  background-color: transparent;
-  border: none;
-}
-
-/* Improved badge and tag styles */
-.dark .badge {
-  background-color: var(--surface-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-}
-
-.dark .badge-primary {
-  background-color: var(--blue-color);
-  color: var(--bg-primary);
-}
-
-.dark .badge-secondary {
-  background-color: var(--surface-tertiary);
-  color: var(--text-primary);
-}
-
-/* Improved alert styles */
-.dark .alert {
-  background-color: var(--surface-secondary);
-  border-color: var(--border-color);
-  color: var(--text-primary);
-}
-
-.dark .alert-success {
-  background-color: rgba(34, 197, 94, 0.1);
-  border-color: rgba(34, 197, 94, 0.3);
-  color: #10b981;
-}
-
-.dark .alert-error {
-  background-color: rgba(239, 68, 68, 0.1);
-  border-color: rgba(239, 68, 68, 0.3);
-  color: #f87171;
-}
-
-.dark .alert-warning {
-  background-color: rgba(251, 191, 36, 0.1);
-  border-color: rgba(251, 191, 36, 0.3);
-  color: var(--yellow-color);
-}
-
-.dark .alert-info {
-  background-color: rgba(96, 165, 250, 0.1);
-  border-color: rgba(96, 165, 250, 0.3);
-  color: var(--blue-color);
-}

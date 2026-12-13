@@ -3,10 +3,15 @@
  * Components translate via useLanguage().t() using kinds + names below.
  */
 
+import type { JobApplicationStage } from "@/lib/job-applications";
+
 export type TodayCv = {
   id: string;
   originalFileName: string;
   isTailored: boolean;
+  originalCvId?: string | null;
+  jobDescriptionId?: string | null;
+  tailoredForJob?: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -18,11 +23,30 @@ export type TodayProject = {
   updatedAt: string;
 };
 
+export type TodayJobDescription = {
+  id: string;
+  title: string;
+  company?: string | null;
+};
+
+export type TodayApplication = {
+  id: string;
+  title: string;
+  company?: string | null;
+  stage: JobApplicationStage;
+  jobDescriptionId?: string | null;
+  cvId?: string | null;
+  appliedAt: string;
+  updatedAt: string;
+};
+
 export type NextActionKind = "upload-cv" | "add-project" | "tailor" | "continue";
 
 export type NextAction = {
   kind: NextActionKind;
   href: string;
+  /** Optional hero subtitle (e.g. company · role for continue). */
+  meta?: string | null;
 };
 
 export type TodayKpis = {
@@ -43,7 +67,9 @@ export type TimelineItem = {
 
 export type AppliedWeekItem = {
   id: string;
-  originalFileName: string;
+  title: string;
+  company?: string | null;
+  stage: JobApplicationStage;
   href: string;
   at: string;
 };
@@ -93,9 +119,34 @@ function inLastDays(iso: string, n: number): boolean {
   return t >= daysAgo(n).getTime();
 }
 
+export function formatJobMeta(input: {
+  title?: string | null;
+  company?: string | null;
+}): string | null {
+  const title = input.title?.trim() ?? "";
+  const company = input.company?.trim() ?? "";
+  if (title && company) return `${company} · ${title}`;
+  if (title) return title;
+  if (company) return company;
+  return null;
+}
+
+export function jobTailorHref(input: {
+  cvId?: string | null;
+  jobDescriptionId?: string | null;
+}): string {
+  const params = new URLSearchParams();
+  if (input.cvId) params.set("cvId", input.cvId);
+  if (input.jobDescriptionId)
+    params.set("jobDescriptionId", input.jobDescriptionId);
+  const qs = params.toString();
+  return qs ? `/dashboard/job-tailor?${qs}` : "/dashboard/job-tailor";
+}
+
 export function deriveNextAction(
   cvs: TodayCv[],
-  projects: TodayProject[]
+  projects: TodayProject[],
+  jobDescriptions: TodayJobDescription[] = []
 ): NextAction {
   if (cvs.length === 0) {
     return { kind: "upload-cv", href: "/dashboard/cv" };
@@ -110,9 +161,24 @@ export function deriveNextAction(
   const latest = [...tailored].sort(
     (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
   )[0];
+  const sourceCvId = latest.originalCvId || latest.id;
+  const jdId = latest.jobDescriptionId ?? null;
+  const jd = jdId
+    ? jobDescriptions.find((item) => item.id === jdId)
+    : undefined;
+  const meta =
+    formatJobMeta({ title: jd?.title, company: jd?.company }) ||
+    (latest.tailoredForJob?.trim()
+      ? latest.tailoredForJob.trim().slice(0, 80)
+      : null);
+
   return {
     kind: "continue",
-    href: `/dashboard/job-tailor?cvId=${latest.id}`,
+    href: jobTailorHref({
+      cvId: sourceCvId,
+      jobDescriptionId: jdId,
+    }),
+    meta,
   };
 }
 
@@ -141,7 +207,10 @@ export function deriveTimeline(
         id: `tailor-${cv.id}`,
         kind: "cv-tailored",
         name: cv.originalFileName,
-        href: `/dashboard/job-tailor?cvId=${cv.id}`,
+        href: jobTailorHref({
+          cvId: cv.originalCvId || cv.id,
+          jobDescriptionId: cv.jobDescriptionId,
+        }),
         at: cv.createdAt,
       });
     } else if (isSameLocalDay(cv.updatedAt, today)) {
@@ -172,21 +241,33 @@ export function deriveTimeline(
     .slice(0, max);
 }
 
-export function deriveAppliedThisWeek(cvs: TodayCv[]): AppliedWeekItem[] {
-  return cvs
+/** CRM applications applied/updated in the last 7 days. */
+export function deriveAppliedThisWeek(
+  applications: TodayApplication[]
+): AppliedWeekItem[] {
+  return applications
     .filter(
-      (cv) =>
-        cv.isTailored &&
-        (inLastDays(cv.createdAt, 7) || inLastDays(cv.updatedAt, 7))
+      (app) =>
+        inLastDays(app.appliedAt, 7) || inLastDays(app.updatedAt, 7)
     )
     .sort(
       (a, b) =>
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+        new Date(b.appliedAt).getTime() - new Date(a.appliedAt).getTime()
     )
-    .map((cv) => ({
-      id: cv.id,
-      originalFileName: cv.originalFileName,
-      href: `/dashboard/job-tailor?cvId=${cv.id}`,
-      at: cv.updatedAt,
+    .map((app) => ({
+      id: app.id,
+      title: app.title,
+      company: app.company,
+      stage: app.stage,
+      href: jobTailorHref({
+        cvId: app.cvId,
+        jobDescriptionId: app.jobDescriptionId,
+      }),
+      at: app.appliedAt,
     }));
+}
+
+export function weekRangeIso(now = new Date()): { from: string; to: string } {
+  const from = daysAgo(7);
+  return { from: from.toISOString(), to: now.toISOString() };
 }

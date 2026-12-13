@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ExternalLink, X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import AnalysisPanel from "@/components/analysis/AnalysisPanel";
 import { Button } from "@/components/ui/Button";
@@ -97,6 +98,7 @@ export default function JobsDetailDrawer({
             variant="outline"
             onClick={() => onOpenChange(false)}
           >
+            <X />
             {detail?.kind === "analysis"
               ? t("analysis.close")
               : t("jobs.detail.close")}
@@ -107,6 +109,7 @@ export default function JobsDetailDrawer({
                 href={detail.tailorHref}
                 onClick={() => onOpenChange(false)}
               >
+                <ExternalLink />
                 {t("analysis.cta.openTailor")}
               </Link>
             </Button>

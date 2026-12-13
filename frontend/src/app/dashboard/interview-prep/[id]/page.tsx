@@ -34,7 +34,7 @@ import GapAnalysisPanel from "@/components/interview-prep/GapAnalysisPanel";
 import ProjectDefensePanel from "@/components/interview-prep/ProjectDefensePanel";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft } from "lucide-react";
 
@@ -54,13 +54,29 @@ function PrepDetailSkeleton() {
   return (
     <div className="space-y-4 pb-12" aria-busy="true">
       <Skeleton className="h-4 w-28" />
-      <Skeleton className="h-48 w-full rounded-md" />
-      <Skeleton className="h-10 w-full rounded-md" />
-      <div className="space-y-4 pt-2">
-        <Skeleton className="h-36 w-full rounded-md" />
+      <Card>
+        <CardHeader className="p-6">
+          <Skeleton className="h-24 w-full" />
+        </CardHeader>
+      </Card>
+      <Skeleton className="h-9 w-72" />
+      <div className="space-y-4">
+        <Card>
+          <CardHeader className="p-4">
+            <Skeleton className="h-36 w-full" />
+          </CardHeader>
+        </Card>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Skeleton className="h-40 w-full rounded-md" />
-          <Skeleton className="h-40 w-full rounded-md" />
+          <Card>
+            <CardHeader className="p-4">
+              <Skeleton className="h-40 w-full" />
+            </CardHeader>
+          </Card>
+          <Card>
+            <CardHeader className="p-4">
+              <Skeleton className="h-40 w-full" />
+            </CardHeader>
+          </Card>
         </div>
       </div>
     </div>
@@ -110,7 +126,11 @@ export default function InterviewPrepDetailPage() {
 
   const invalidate = (updated: InterviewPrepPlanDetail) => {
     queryClient.setQueryData(["interview-prep", planId], updated);
-    queryClient.invalidateQueries({ queryKey: ["interview-prep"] });
+    // exact: true — do not refetch this detail again (prefix match would).
+    void queryClient.invalidateQueries({
+      queryKey: ["interview-prep"],
+      exact: true,
+    });
   };
 
   const taskMutation = useMutation({
@@ -259,19 +279,19 @@ export default function InterviewPrepDetailPage() {
   if (isError || !plan) {
     return (
       <InterviewPrepGate>
-        <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/40 bg-card px-4 py-3">
-          <p className="text-body-sm text-foreground">
-            {t("interviewPrep.detail.error")}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-          >
-            {t("interviewPrep.detail.retry")}
-          </Button>
-        </div>
+        <Card>
+          <CardContent className="flex items-center justify-between gap-3 p-4">
+            <p className="text-sm">{t("interviewPrep.detail.error")}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void refetch()}
+            >
+              {t("interviewPrep.detail.retry")}
+            </Button>
+          </CardContent>
+        </Card>
       </InterviewPrepGate>
     );
   }
@@ -279,13 +299,12 @@ export default function InterviewPrepDetailPage() {
   return (
     <InterviewPrepGate>
       <div className="space-y-4 pb-12">
-        <Link
-          href="/dashboard/interview-prep"
-          className="inline-flex items-center gap-1 text-body-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          {t("interviewPrep.detail.back")}
-        </Link>
+        <Button asChild variant="ghost" size="sm" className="-ml-2 w-fit">
+          <Link href="/dashboard/interview-prep">
+            <ArrowLeft />
+            {t("interviewPrep.detail.back")}
+          </Link>
+        </Button>
 
         <PrepPlanHero
           jobDescription={plan.jobDescription}

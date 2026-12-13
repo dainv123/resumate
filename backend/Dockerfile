@@ -52,6 +52,8 @@ RUN npm ci --only=production && npm cache clean --force
 
 # Copy built files from builder
 COPY --from=builder /app/dist ./dist
+COPY scripts/docker-entrypoint.prod.sh ./docker-entrypoint.prod.sh
+RUN chmod +x ./docker-entrypoint.prod.sh
 
 # Create non-root user
 RUN addgroup -g 1001 -S nodejs && \
@@ -71,4 +73,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD node -e "require('http').get('http://localhost:5001/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
 
 # Start the application
-CMD ["node", "dist/main"]
+ENTRYPOINT ["./docker-entrypoint.prod.sh"]

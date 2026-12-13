@@ -7,7 +7,12 @@ import { daysUntilInterviewDate } from "@/lib/interview-prep-utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardFooter, CardHeader } from "@/components/ui/card";
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,14 +45,14 @@ export default function PrepPlanCard({
     plan.jobDescription?.title?.trim() || t("interviewPrep.title");
 
   return (
-    <Card className="shadow-none">
+    <Card>
       <CardHeader className="flex flex-row items-start gap-4 space-y-0 p-4">
         <Link
           href={planHref}
-          className="relative h-12 w-12 shrink-0"
+          className="relative size-12 shrink-0"
           aria-hidden
         >
-          <svg className="h-12 w-12 -rotate-90" viewBox="0 0 48 48">
+          <svg className="size-12 -rotate-90" viewBox="0 0 48 48">
             <circle
               cx="24"
               cy="24"
@@ -68,18 +73,18 @@ export default function PrepPlanCard({
               strokeDashoffset={offset}
             />
           </svg>
-          <span className="absolute inset-0 flex items-center justify-center text-caption font-semibold text-foreground">
+          <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold">
             {score}
           </span>
         </Link>
 
         <div className="min-w-0 flex-1 space-y-2">
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-1">
             <Link href={planHref}>
               <TruncatedTooltip
                 as="h3"
                 text={title}
-                className="text-h3 font-semibold text-foreground"
+                className="text-base font-semibold leading-none tracking-tight"
               />
             </Link>
             <PrepJdCvLinks
@@ -103,14 +108,14 @@ export default function PrepPlanCard({
                 ? t("interviewPrep.hero.interviewToday")
                 : t("interviewPrep.hero.daysLeft", { days: daysLeft })}
             </Badge>
-            <span className="text-caption text-muted-foreground">
+            <CardDescription>
               {new Date(plan.interviewDate).toLocaleDateString(locale)}
-            </span>
+            </CardDescription>
           </div>
         </div>
       </CardHeader>
-      <CardFooter className="justify-between gap-2 border-t border-border p-3">
-        <Button asChild variant="table">
+      <CardFooter className="justify-between gap-2 p-4 pt-0">
+        <Button asChild variant="outline" size="sm">
           <Link href={planHref}>{t("interviewPrep.list.open")}</Link>
         </Button>
         {onDelete ? (
@@ -118,8 +123,8 @@ export default function PrepPlanCard({
             <DropdownMenuTrigger asChild>
               <Button
                 type="button"
-                variant="table"
-                size="icon-sm"
+                variant="ghost"
+                size="icon"
                 aria-label={t("interviewPrep.list.more")}
                 disabled={deleting}
               >
@@ -131,7 +136,7 @@ export default function PrepPlanCard({
                 className="text-destructive focus:text-destructive"
                 onSelect={() => onDelete(plan.id)}
               >
-                <Trash2 className="mr-2 h-4 w-4" aria-hidden />
+                <Trash2 />
                 {t("common.delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>

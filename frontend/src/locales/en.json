@@ -1871,9 +1871,8 @@
     "appliedWeek": {
       "heading": "Applied this week",
       "emptyTitle": "No applications this week",
-      "emptyBody": "Tailor a CV to track it here.",
-      "emptyCta": "Open Job Tailor",
-      "row": "{{name}} · Tailored"
+      "emptyBody": "Track an application from Jobs to see it here.",
+      "emptyCta": "Open Jobs"
     },
     "empty": {
       "title": "Get started",
@@ -1907,7 +1906,7 @@
       "title": "Application",
       "track": "Track application",
       "stage": "Stage",
-      "none": "—",
+      "none": "-",
       "cvOptional": "CV (optional)",
       "cvNone": "No CV",
       "stages": {
@@ -2164,9 +2163,21 @@
     "tabs": {
       "overview": "Overview",
       "cv": "CV",
-      "results": "Results"
+      "results": "Results",
+      "notes": "Notes"
+    },
+    "notes": {
+      "title": "Session notes",
+      "add": "Add note",
+      "empty": "No notes yet for this CV and job."
     },
     "overview": {
+      "sectionCv": "CV",
+      "sectionJd": "Job description",
+      "sectionRun": "Run",
+      "changeCv": "Change",
+      "pickCv": "Select CV",
+      "noCv": "No CV selected.",
       "jdLabel": "Job description",
       "jdPlaceholder": "Paste the job description…",
       "jdModeLabel": "Job description source",
@@ -2185,11 +2196,12 @@
       "analyze": "Analyze",
       "tailor": "Tailor CV",
       "coverLetter": "Cover letter",
-      "generateNewHeading": "Generate new (skip reuse)",
+      "generateNewHeading": "Regenerate",
       "showFields": "Extra fields",
       "hideFields": "Hide fields",
-      "generateNewAnalyze": "Generate new analysis",
-      "generateNewCover": "Generate new cover letter"
+      "generateNewTailor": "Regenerate tailored CV",
+      "generateNewAnalyze": "Regenerate analysis",
+      "generateNewCover": "Regenerate cover letter"
     },
     "cvPanel": {
       "search": "Search CVs…",
@@ -2203,6 +2215,9 @@
       "empty": "No results yet. Run Tailor, Analyze, or Cover letter from Overview.",
       "openAnalysis": "Open analysis",
       "openCoverLetter": "Open cover letter",
+      "openCv": "Open CV",
+      "openJd": "Open JD",
+      "openTailoredCv": "Open CV",
       "sessionNotes": "Session notes",
       "tableCaption": "Session summary",
       "colItem": "Item",
@@ -2215,7 +2230,7 @@
       "rowCover": "Cover letter",
       "rowNote": "Note",
       "statusDone": "Done",
-      "statusMissing": "-",
+      "statusMissing": "Not yet",
       "pastedJd": "Pasted JD",
       "score": "Score {{score}}"
     },
@@ -2255,13 +2270,13 @@
         "body": "Results are ready.",
         "cta": "Open Results"
       },
-      "quickLog": "Quick log"
+      "quickLog": "Add note"
     },
     "quickLog": {
-      "title": "Quick log",
-      "hint": "Saved on this device for this CV and job text.",
-      "placeholder": "Note",
-      "save": "Save",
+      "title": "Add note",
+      "hint": "Appends a note for this CV and job on this device.",
+      "placeholder": "Write a note…",
+      "save": "Add",
       "cancel": "Cancel",
       "needSession": "Select a CV and paste a job description first."
     },
@@ -2357,19 +2372,18 @@
       "fieldCount": "{{n}} fields",
       "add": "Add",
       "addItem": "Add {{label}}",
-      "addFieldFor": "Add field for {{name}}",
-      "addContactField": "Add contact field",
       "remove": "Remove",
-      "removeField": "Remove field",
-      "removeFieldTitle": "Remove field \"{{name}}\"?",
-      "removeFieldBody": "This field will be removed from the form.",
-      "removeAll": "Remove all",
-      "removeAllTitle": "Remove all {{name}}?",
-      "removeAllBody": "All items in this section will be removed.",
+      "removeEntry": "Remove entry",
+      "removeEntryTitle": "Remove {{name}}?",
+      "removeEntryBody": "This entry will be removed from the CV.",
+      "removeItem": "Remove",
+      "removeAll": "Clear all",
+      "removeAllTitle": "Clear all {{name}}?",
+      "removeAllBody": "Every item in this section will be removed.",
       "placeholder": "Enter {{label}}…",
-      "fieldNamePlaceholder": "Field name (e.g. name, description)",
-      "noFields": "No fields yet. Add the first field.",
-      "structureHint": "New items reuse the structure of the first item."
+      "itemPlaceholder": "New {{label}}…",
+      "noFields": "No fields on this entry yet.",
+      "structureHint": "New entries reuse the structure of the first entry."
     }
   },
   "cvView": {
@@ -2457,7 +2471,7 @@
       "up": "↑ {{n}}% vs previous period",
       "down": "↓ {{n}}% vs previous period",
       "flat": "No change vs previous period",
-      "na": "—"
+      "na": "-"
     },
     "funnel": {
       "title": "Application funnel",

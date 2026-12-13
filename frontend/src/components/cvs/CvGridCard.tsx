@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FileText, MoreHorizontal, Wand2 } from "lucide-react";
+import { FileText, GitBranch, MoreHorizontal, Wand2 } from "lucide-react";
 import type { CV } from "@/lib/cv";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/Button";
-import { Card, CardFooter, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,21 +45,23 @@ export default function CvGridCard({
 
   return (
     <Card className="overflow-hidden shadow-none">
-      <div className="relative flex aspect-[16/10] items-center justify-center border-b border-border bg-muted">
-        <span
-          className="select-none text-display font-semibold tracking-tight text-muted-foreground/40"
-          aria-hidden
-        >
-          {initials}
-        </span>
-        <div className="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5">
-          <Badge variant="outline" className="bg-background/90 backdrop-blur-sm">
+      <div className="flex items-center gap-3 bg-muted/60 px-3 py-3">
+        <Avatar className="h-10 w-10 shrink-0 rounded-md border border-border bg-background">
+          <AvatarFallback className="rounded-md text-xs font-semibold">
+            {initials}
+          </AvatarFallback>
+        </Avatar>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          <FileText
+            className="h-4 w-4 shrink-0 text-muted-foreground"
+            aria-hidden
+          />
+          <Badge variant="outline" icon={GitBranch} className="bg-background">
             {t("cvs.card.version", { version: cv.version })}
           </Badge>
           <Badge
             variant={cv.isTailored ? "success" : "neutral"}
             icon={StatusIcon}
-            className="shadow-sm"
           >
             {cv.isTailored
               ? t("cvs.card.statusTailored")
@@ -67,16 +70,16 @@ export default function CvGridCard({
         </div>
       </div>
 
-      <CardHeader className="space-y-1 p-4">
+      <CardContent className="space-y-1 p-3">
         <TruncatedTooltip
           as="h3"
           text={cv.originalFileName}
-          className="text-h3 font-semibold text-foreground"
+          className="text-sm font-semibold text-foreground"
         />
-        <p className="text-caption text-muted-foreground">{usageLabel}</p>
-      </CardHeader>
+        <p className="text-xs text-muted-foreground">{usageLabel}</p>
+      </CardContent>
 
-      <CardFooter className="justify-between gap-2 border-t border-border p-3 pt-3">
+      <CardFooter className="justify-between gap-2 p-3 pt-0">
         <Button asChild variant="table">
           <Link href={`/dashboard/cv/${cv.id}`}>
             <FileText aria-hidden />

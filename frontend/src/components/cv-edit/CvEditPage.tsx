@@ -9,7 +9,9 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cvApi, type CV } from "@/lib/cv";
 import type { CVData } from "@/types/cv.types";
 import { Button } from "@/components/ui/Button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import DynamicFormEditor from "@/components/cv/DynamicFormEditor";
 import CvEditDiscardDialog from "./CvEditDiscardDialog";
 import CvEditEmpty from "./CvEditEmpty";
@@ -46,6 +48,49 @@ export default function CvEditPage() {
   const [formData, setFormData] = useState<CVData | null>(null);
   const [baseline, setBaseline] = useState<CVData | null>(null);
   const [discardOpen, setDiscardOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [focusNonce, setFocusNonce] = useState(0);
+  const [collapseSectionId, setCollapseSectionId] = useState<string | null>(
+    null
+  );
+
+  const focusSection = useCallback(
+    (sectionId: string) => {
+      if (activeSection === sectionId) {
+        setCollapseSectionId(sectionId);
+        setActiveSection(null);
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}`
+        );
+        return;
+      }
+      setCollapseSectionId(null);
+      setActiveSection(sectionId);
+      setFocusNonce((n) => n + 1);
+      window.history.replaceState(
+        null,
+        "",
+        `#${sectionAnchorId(sectionId)}`
+      );
+    },
+    [activeSection]
+  );
+
+  useEffect(() => {
+    const fromHash = () => {
+      const raw = window.location.hash.replace(/^#/, "");
+      if (!raw.startsWith("cv-section-")) return;
+      const id = raw.slice("cv-section-".length);
+      setCollapseSectionId(null);
+      setActiveSection(id);
+      setFocusNonce((n) => n + 1);
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
 
   const {
     data: cv,
@@ -164,13 +209,7 @@ export default function CvEditPage() {
 
   const handleSave = () => {
     if (!formData || !cv) return;
-    updateMutation.mutate({
-      parsedData: formData,
-      version: cv.version,
-      isTailored: cv.isTailored,
-      tailoredForJob: cv.tailoredForJob,
-      improvementNotes: cv.improvementNotes,
-    });
+    updateMutation.mutate({ parsedData: formData });
   };
 
   const leaveEdit = () => {
@@ -187,23 +226,27 @@ export default function CvEditPage() {
 
   if (isError || (!isLoading && !cv)) {
     return (
-      <div className="mx-auto max-w-7xl space-y-4 px-4 py-6 sm:px-6 lg:px-8">
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 text-card-foreground"
-        >
-          <p className="text-body text-foreground">{t("cvEdit.error")}</p>
-          <div className="flex items-center gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
-              {t("cvEdit.retry")}
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/dashboard/cv">{t("cvEdit.backToCvs")}</Link>
-            </Button>
-          </div>
-        </div>
+      <div className="space-y-4">
+        <Card role="alert">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <p className="text-sm">{t("cvEdit.error")}</p>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => refetch()}
+              >
+                {t("cvEdit.retry")}
+              </Button>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/dashboard/cv">{t("cvEdit.backToCvs")}</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
         {error instanceof Error ? (
-          <p className="text-body-sm text-muted-foreground">{error.message}</p>
+          <p className="text-sm text-muted-foreground">{error.message}</p>
         ) : null}
       </div>
     );
@@ -213,7 +256,7 @@ export default function CvEditPage() {
   const saveDisabled = !dirty || !formData;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+    <div className="space-y-4">
       <CvEditToolbar
         filename={cv?.originalFileName}
         cvId={id}
@@ -226,29 +269,40 @@ export default function CvEditPage() {
       />
 
       {isLoading ? (
-        <div className="mt-6">
-          <FormSkeleton />
-        </div>
+        <FormSkeleton />
       ) : !formData ? (
         <CvEditEmpty cvId={id} />
       ) : (
-        <div className="mt-6 flex flex-col gap-6 lg:flex-row">
+        <div className="flex flex-col gap-4 lg:flex-row">
           {sections.length > 1 ? (
             <nav
               aria-label={t("cvEdit.sectionsNav")}
-              className="shrink-0 lg:w-44"
+              className="shrink-0 lg:sticky lg:top-4 lg:w-44 lg:self-start"
             >
-              <ul className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
-                {sections.map((sectionId) => (
-                  <li key={sectionId}>
-                    <a
-                      href={`#${sectionAnchorId(sectionId)}`}
-                      className="block whitespace-nowrap rounded-sm px-2 py-1.5 text-body-sm !text-foreground no-underline hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {labelForKey(sectionId, t)}
-                    </a>
-                  </li>
-                ))}
+              <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
+                {sections.map((sectionId) => {
+                  const active = activeSection === sectionId;
+                  return (
+                    <li key={sectionId}>
+                      <a
+                        href={`#${sectionAnchorId(sectionId)}`}
+                        aria-current={active ? "true" : undefined}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          focusSection(sectionId);
+                        }}
+                        className={cn(
+                          "block whitespace-nowrap rounded-md px-2 py-1.5 text-sm no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          active
+                            ? "bg-accent font-medium text-foreground"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )}
+                      >
+                        {labelForKey(sectionId, t)}
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </nav>
           ) : null}
@@ -258,6 +312,17 @@ export default function CvEditPage() {
               formData={formData}
               onUpdate={handleUpdate}
               isEditing
+              focusSectionId={activeSection}
+              focusNonce={focusNonce}
+              collapseSectionId={collapseSectionId}
+              onSectionToggle={(sectionId, open) => {
+                if (open) {
+                  setCollapseSectionId(null);
+                  setActiveSection(sectionId);
+                } else if (activeSection === sectionId) {
+                  setActiveSection(null);
+                }
+              }}
             />
             <CvEditFooter
               dirty={dirty}

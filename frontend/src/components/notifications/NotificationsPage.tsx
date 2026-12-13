@@ -4,10 +4,18 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bell } from "lucide-react";
+import { Bell, CheckCheck } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   inAppNotificationsApi,
   type InAppNotification,
@@ -56,7 +64,9 @@ export default function NotificationsPage() {
     if (next === "all") params.delete(NOTIFICATIONS_TAB_KEY);
     else params.set(NOTIFICATIONS_TAB_KEY, next);
     const q = params.toString();
-    router.replace(q ? `/dashboard/notifications?${q}` : "/dashboard/notifications");
+    router.replace(
+      q ? `/dashboard/notifications?${q}` : "/dashboard/notifications"
+    );
   };
 
   const {
@@ -77,7 +87,9 @@ export default function NotificationsPage() {
   });
 
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: [...IN_APP_NOTIFICATIONS_KEY] });
+    void queryClient.invalidateQueries({
+      queryKey: [...IN_APP_NOTIFICATIONS_KEY],
+    });
     void queryClient.invalidateQueries({ queryKey: [...IN_APP_UNREAD_KEY] });
   };
 
@@ -95,7 +107,8 @@ export default function NotificationsPage() {
   });
 
   const justNow = t("shell.notifications.justNow");
-  const mutating = markRead.isPending || markUnread.isPending || markAll.isPending;
+  const mutating =
+    markRead.isPending || markUnread.isPending || markAll.isPending;
 
   const emptyCopy = useMemo(() => {
     if (tab === "unread") return t("shell.notifications.emptyUnread");
@@ -104,13 +117,13 @@ export default function NotificationsPage() {
   }, [tab, t]);
 
   return (
-    <div className="mx-auto w-full max-w-[800px] space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-h2 text-foreground">
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
             {t("shell.notifications.pageTitle")}
           </h1>
-          <p className="text-body-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {t("shell.notifications.pageSubtitle", { count: unread })}
           </p>
         </div>
@@ -122,134 +135,136 @@ export default function NotificationsPage() {
             disabled={mutating}
             onClick={() => markAll.mutate()}
           >
+            <CheckCheck />
             {t("shell.notifications.markAll")}
           </Button>
         ) : null}
       </div>
 
-      <div
-        role="tablist"
-        aria-label={t("shell.notifications.tabsLabel")}
-        className="flex gap-1 border-b border-border"
+      <Tabs
+        value={tab}
+        onValueChange={(v) => setTab(v as InAppNotificationStatus)}
+        className="w-full"
       >
-        {NOTIFICATION_TABS.map((id) => {
-          const selected = tab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              className={cn(
-                "border-b-2 px-3 py-2 text-body-sm transition-colors",
-                selected
-                  ? "border-foreground font-medium text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
-              onClick={() => setTab(id)}
-            >
+        <TabsList
+          aria-label={t("shell.notifications.tabsLabel")}
+          className="h-8"
+        >
+          {NOTIFICATION_TABS.map((id) => (
+            <TabsTrigger key={id} value={id} className="px-3">
               {t(`shell.notifications.tabs.${id}`)}
               {id === "unread" && unread > 0 ? ` (${unread})` : null}
-            </button>
-          );
-        })}
-      </div>
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       {isError ? (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-destructive/40 bg-card px-4 py-3">
-          <p className="text-body-sm text-foreground">
-            {t("shell.notifications.error")}
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-          >
-            {t("shell.retry")}
-          </Button>
-        </div>
+        <Card>
+          <CardContent className="flex items-center justify-between gap-3 p-4">
+            <p className="text-sm">{t("shell.notifications.error")}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void refetch()}
+            >
+              {t("shell.retry")}
+            </Button>
+          </CardContent>
+        </Card>
       ) : null}
 
       {isLoading ? (
-        <div className="space-y-2" aria-busy="true">
+        <div className="space-y-3" aria-busy="true">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-16 w-full" />
+            <Card key={i}>
+              <CardHeader className="p-4">
+                <Skeleton className="h-12 w-full" />
+              </CardHeader>
+            </Card>
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 py-16 text-center">
-          <Bell className="h-10 w-10 text-muted-foreground" aria-hidden />
-          <p className="text-body text-foreground">{emptyCopy}</p>
-        </div>
+        <Card className="mx-auto max-w-lg">
+          <CardHeader className="items-center text-center">
+            <Bell className="mb-2 size-10 text-muted-foreground" aria-hidden />
+            <CardTitle className="text-base">{emptyCopy}</CardTitle>
+            <CardDescription>
+              {t("shell.notifications.pageSubtitle", { count: unread })}
+            </CardDescription>
+          </CardHeader>
+        </Card>
       ) : (
-        <ul className="divide-y divide-border rounded-md border border-border">
-          {items.map((n) => {
-            const unreadItem = !n.readAt;
-            return (
-              <li
-                key={n.id}
-                className={cn(
-                  "flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
-                  unreadItem && "bg-muted/30"
-                )}
-              >
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    {unreadItem ? (
-                      <span
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-foreground"
-                        aria-hidden
-                      />
-                    ) : null}
-                    <p className="truncate text-body-sm font-medium text-foreground">
-                      {itemTitle(n, t)}
-                    </p>
-                    <span className="shrink-0 text-caption text-muted-foreground">
-                      {relativeTime(n.createdAt, justNow)}
-                    </span>
-                  </div>
-                  <p className="text-caption text-muted-foreground">{n.body}</p>
-                </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  {n.href ? (
-                    <Button asChild variant="outline" size="sm">
-                      <Link
-                        href={n.href}
-                        onClick={() => {
-                          if (unreadItem) markRead.mutate(n.id);
-                        }}
-                      >
-                        {t("shell.notifications.open")}
-                      </Link>
-                    </Button>
-                  ) : null}
-                  {unreadItem ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      disabled={mutating}
-                      onClick={() => markRead.mutate(n.id)}
-                    >
-                      {t("shell.notifications.markRead")}
-                    </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      disabled={mutating}
-                      onClick={() => markUnread.mutate(n.id)}
-                    >
-                      {t("shell.notifications.markUnread")}
-                    </Button>
+        <Card>
+          <ul className="divide-y divide-border">
+            {items.map((n) => {
+              const unreadItem = !n.readAt;
+              return (
+                <li
+                  key={n.id}
+                  className={cn(
+                    "flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+                    unreadItem && "bg-muted/30"
                   )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                >
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      {unreadItem ? (
+                        <span
+                          className="size-1.5 shrink-0 rounded-full bg-foreground"
+                          aria-hidden
+                        />
+                      ) : null}
+                      <p className="truncate text-sm font-medium">
+                        {itemTitle(n, t)}
+                      </p>
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        {relativeTime(n.createdAt, justNow)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{n.body}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    {n.href ? (
+                      <Button asChild variant="outline" size="sm">
+                        <Link
+                          href={n.href}
+                          onClick={() => {
+                            if (unreadItem) markRead.mutate(n.id);
+                          }}
+                        >
+                          {t("shell.notifications.open")}
+                        </Link>
+                      </Button>
+                    ) : null}
+                    {unreadItem ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={mutating}
+                        onClick={() => markRead.mutate(n.id)}
+                      >
+                        {t("shell.notifications.markRead")}
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={mutating}
+                        onClick={() => markUnread.mutate(n.id)}
+                      >
+                        {t("shell.notifications.markUnread")}
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
       )}
     </div>
   );

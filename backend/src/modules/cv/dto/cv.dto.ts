@@ -86,7 +86,11 @@ export class JobRunDto {
   language?: string;
 }
 
-export class TailorCvDto extends JobRunDto {}
+export class TailorCvDto extends JobRunDto {
+  @IsOptional()
+  @IsBoolean()
+  forceNew?: boolean;
+}
 
 export class AnalyzeCompatibilityDto extends JobRunDto {
   @IsOptional()

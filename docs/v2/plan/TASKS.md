@@ -191,7 +191,7 @@ Task schema:
 
 - id: jobs-application-stage
   screen: jobs
-  status: implementing
+  status: done
   branch: feat/ui-jobs-application-stage
   allowed_paths: [components/jobs/**, locales/en.json, locales/vi.json, lib/job-applications.ts, docs/v2/design/SCREEN_SPECS/jobs-application-stage.md, docs/v2/log/DECISIONS.md, docs/v2/plan/TASKS.md]
   forbidden_paths: [services/**, store/**, api/**, hooks/useQuery*, prisma/**, backend/**]
@@ -199,10 +199,11 @@ Task schema:
   dod: [JD drawer Track application + stage Select, JD table Stage Badge, one app per JD, invalidate analytics summary, i18n en+vi via t(), no new packages, typecheck+lint pass]
   iterations: 1
   max_iterations: 3
+  verify_report: docs/v2/log/VERIFY_REPORTS/jobs-application-stage.md
 
 - id: in-app-notifications
   screen: shell
-  status: implementing
+  status: done
   branch: feat/ui-jobs-application-stage
   allowed_paths: [backend/src/modules/in-app-notifications/**, backend/src/modules/job-applications/**, backend/src/migrations/**, backend/src/app.module.ts, backend/src/main.ts, backend/package.json, frontend/src/components/notifications/**, frontend/src/components/layout/Topbar.tsx, frontend/src/hooks/useNotificationSocket.ts, frontend/src/lib/in-app-notifications.ts, frontend/src/locales/en.json, frontend/src/locales/vi.json, frontend/package.json, docs/v2/design/SCREEN_SPECS/in-app-notifications.md, docs/v2/log/DECISIONS.md, docs/v2/plan/TASKS.md]
   forbidden_paths: [backend/src/modules/notifications/**]
@@ -210,3 +211,4 @@ Task schema:
   dod: [entity+migration, REST+gateway socket.io, emit on app track/stage, Topbar bell+badge, mark read, i18n en+vi, deps in DECISIONS, tsc+eslint]
   iterations: 1
   max_iterations: 3
+  verify_report: docs/v2/log/VERIFY_REPORTS/in-app-notifications.md

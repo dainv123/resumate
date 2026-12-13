@@ -35,7 +35,7 @@ function MetaLink({
     return (
       <Link
         href={href}
-        className="inline-flex max-w-full items-center gap-1.5 text-body-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex max-w-full items-center gap-1.5 text-sm font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         title={label}
       >
         {body}
@@ -45,7 +45,7 @@ function MetaLink({
 
   return (
     <span
-      className="inline-flex max-w-full items-center gap-1.5 text-body-sm text-muted-foreground"
+      className="inline-flex max-w-full items-center gap-1.5 text-sm text-muted-foreground"
       title={label}
     >
       {body}
