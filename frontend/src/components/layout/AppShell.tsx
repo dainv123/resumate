@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -35,6 +36,7 @@ import {
   THEME_PREFERENCE_KEY,
   type ThemePreference,
 } from "./nav-config";
+import { prefetchAllNavRoutes } from "./prefetch-nav";
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -45,6 +47,7 @@ export default function AppShell({ children }: AppShellProps) {
   const { t } = useLanguage();
   const { setTheme } = useTheme();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -71,6 +74,12 @@ export default function AppShell({ children }: AppShellProps) {
       router.push("/auth/login");
     }
   }, [user, loading, router]);
+
+  useEffect(() => {
+    if (loading || !user) return;
+    const id = window.setTimeout(() => prefetchAllNavRoutes(queryClient), 400);
+    return () => window.clearTimeout(id);
+  }, [loading, user, queryClient]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

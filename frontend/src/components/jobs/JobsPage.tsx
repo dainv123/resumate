@@ -105,7 +105,10 @@ export default function JobsPage() {
     [applications]
   );
   const isLoading =
-    cvsLoading || analysesLoading || lettersLoading || jdsLoading;
+    (cvsLoading && !cvsData) ||
+    (analysesLoading && analyses.length === 0) ||
+    (lettersLoading && coverLetters.length === 0) ||
+    (jdsLoading && jobDescriptions.length === 0);
   const isError = cvsError || analysesError || lettersError || jdsError;
   const showErrorBanner = isError || appsError;
 

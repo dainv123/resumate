@@ -184,7 +184,10 @@ export default function TodayPage() {
   );
 
   const isLoading =
-    cvsLoading || projectsLoading || jdsLoading || appsLoading;
+    (cvsLoading && !cvsData) ||
+    (projectsLoading && projectsRaw === undefined) ||
+    (jdsLoading && jobDescriptionsRaw === undefined) ||
+    (appsLoading && applicationsRaw === undefined);
   const isError = cvsError || projectsError || jdsError || appsError;
 
   const handleRetry = () => {
