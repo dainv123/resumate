@@ -637,8 +637,7 @@ resumate/
 ├── deployment/            # Dev / prod scripts
 ├── testing/               # Playwright + Cucumber
 ├── docker-compose*.yml
-├── docs/v1/               # Historical product notes
-└── docs/v2/               # UI redesign source of truth
+└── spec/                  # Product notes (verify against code)
 ```
 
 ---
@@ -647,15 +646,15 @@ resumate/
 
 | Doc | Purpose |
 |-----|---------|
-| [IDEA.md](./docs/v1/IDEA.md) | Product intent |
-| [INTERVIEW_PREP_FEATURE.md](./docs/v1/INTERVIEW_PREP_FEATURE.md) | Interview Prep contract |
+| [IDEA.md](./spec/IDEA.md) | Product intent |
+| [INTERVIEW_PREP_FEATURE.md](./spec/INTERVIEW_PREP_FEATURE.md) | Interview Prep contract |
 | [README § RAG](#interview-prep-rag-pgvector) | Question bank vector retrieval |
-| [JOB_TAILOR_FEATURES.md](./docs/v1/JOB_TAILOR_FEATURES.md) | Compatibility + cover letter |
+| [JOB_TAILOR_FEATURES.md](./spec/JOB_TAILOR_FEATURES.md) | Compatibility + cover letter |
 | [deployment/README.md](./deployment/README.md) | Deploy / local scripts |
 | [testing/README.md](./testing/README.md) | E2E harness |
 | [frontend/README.md](./frontend/README.md) · [backend/README.md](./backend/README.md) | Package-level notes |
 
-Other files under `docs/v1/` are historical — prefer this README and the codebase when they conflict.
+Other files under `spec/` are historical — prefer this README and the codebase when they conflict.
 
 ---
 
