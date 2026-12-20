@@ -7,7 +7,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -46,8 +46,10 @@ export default function AppShell({ children }: AppShellProps) {
   const { user, loading } = useAuth();
   const { t } = useLanguage();
   const { setTheme } = useTheme();
+  const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const isRagLab = pathname === "/dashboard/rag-lab";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
@@ -70,10 +72,10 @@ export default function AppShell({ children }: AppShellProps) {
   }, [setTheme]);
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !user && !isRagLab) {
       router.push("/auth/login");
     }
-  }, [user, loading, router]);
+  }, [user, loading, isRagLab, router]);
 
   useEffect(() => {
     if (loading || !user) return;
@@ -109,7 +111,7 @@ export default function AppShell({ children }: AppShellProps) {
     });
   };
 
-  if (!loading && !user) {
+  if (!loading && !user && !isRagLab) {
     return null;
   }
 
@@ -148,7 +150,12 @@ export default function AppShell({ children }: AppShellProps) {
           />
 
           <main className="flex-1 p-4 md:p-6 lg:p-8">
-            <div className="mx-auto w-full max-w-6xl space-y-6">
+            <div
+              className={cn(
+                "mx-auto w-full space-y-6",
+                isRagLab ? "max-w-[1440px]" : "max-w-6xl"
+              )}
+            >
               {shellError ? (
                 <Card>
                   <CardHeader>
