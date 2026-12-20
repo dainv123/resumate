@@ -1,8 +1,0 @@
-{
-  "name": "Resumate",
-  "description": "AI-powered CV builder, job tailoring workspace, interview prep planner, and portfolio builder.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}

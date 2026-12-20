@@ -219,7 +219,7 @@ export default function Topbar({
           <TooltipContent>{t("shell.openCommandPalette")}</TooltipContent>
         </Tooltip>
 
-        {user ? <NotificationBell /> : null}
+        <NotificationBell />
         <QuickAddMenu />
 
         <DropdownMenu>
