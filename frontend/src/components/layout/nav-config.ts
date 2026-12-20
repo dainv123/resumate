@@ -5,6 +5,7 @@ import {
   FolderKanban,
   GraduationCap,
   BarChart3,
+  BookOpenCheck,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -44,6 +45,12 @@ export const PRIMARY_NAV: AppNavItem[] = [
     labelKey: "shell.nav.analytics",
     href: "/dashboard/analytics",
     icon: BarChart3,
+  },
+  {
+    id: "rag-lab",
+    labelKey: "shell.nav.ragLab",
+    href: "/dashboard/rag-lab",
+    icon: BookOpenCheck,
   },
 ];
 

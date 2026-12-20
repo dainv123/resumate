@@ -28,10 +28,6 @@ const nextConfig: NextConfig = {
         source: '/(.*)',
         headers: [
           {
-            key: 'X-Frame-Options',
-            value: 'DENY',
-          },
-          {
             key: 'X-Content-Type-Options',
             value: 'nosniff',
           },
@@ -54,13 +50,13 @@ const nextConfig: NextConfig = {
   },
   
   env: {
-    PORT: process.env.PORT || '5000',
+    PORT: process.env.PORT || '3000',
   },
   serverRuntimeConfig: {
-    port: process.env.PORT || 5000,
+    port: process.env.PORT || 3000,
   },
   publicRuntimeConfig: {
-    port: process.env.PORT || 5000,
+    port: process.env.PORT || 3000,
   },
 };
 

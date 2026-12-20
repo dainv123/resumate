@@ -262,7 +262,7 @@ Set public `FRONTEND_URL` and `CORS_ORIGINS` (comma-separated extra origins). Go
 
 ## 📚 Related Documentation
 
-- [Custom Domain Guide](../docs/v1/CUSTOM_DOMAIN_GUIDE.md)
+- [Custom Domain Guide](../spec/CUSTOM_DOMAIN_GUIDE.md)
 - Main [README](../README.md)
 - [API Documentation](../docs/api.md)
 
