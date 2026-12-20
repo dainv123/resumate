@@ -3,6 +3,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   /* config options here */
   output: 'standalone', // Required for Docker production build
+  // Next 15 default dynamic staleTime is 0 — every sidebar click waited on RSC.
+  experimental: {
+    staleTimes: {
+      dynamic: 30,
+      static: 180,
+    },
+  },
   outputFileTracingRoot: __dirname, // Fix for multiple lockfiles warning
   serverExternalPackages: [], // Fix for routesManifest.dataRoutes error
   

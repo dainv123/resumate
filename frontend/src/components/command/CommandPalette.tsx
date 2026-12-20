@@ -10,7 +10,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   Bell,
@@ -36,6 +36,7 @@ import {
   THEME_PREFERENCE_KEY,
   type ThemePreference,
 } from "@/components/layout/nav-config";
+import { prefetchNavRoute } from "@/components/layout/prefetch-nav";
 import {
   Command,
   CommandEmpty,
@@ -98,6 +99,7 @@ export default function CommandPalette({
   onOpenChange,
 }: CommandPaletteProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { t } = useLanguage();
   const { setTheme } = useTheme();
   const [query, setQuery] = useState("");
@@ -165,6 +167,7 @@ export default function CommandPalette({
   }, [query, open]);
 
   const go = (href: string) => {
+    prefetchNavRoute(queryClient, href);
     onOpenChange(false);
     router.push(href);
   };

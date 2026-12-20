@@ -8,8 +8,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { ChevronsLeft, ChevronsRight, FileText } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { prefetchNavRoute } from "./prefetch-nav";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { Separator } from "@/components/ui/separator";
@@ -53,6 +55,7 @@ export default function Sidebar({
   className,
 }: SidebarProps) {
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const { t } = useLanguage();
   const collapseLabel = collapsed
     ? t("shell.expandSidebar")
@@ -75,7 +78,10 @@ export default function Sidebar({
         >
           <Link
             href={item.href}
+            prefetch
             onClick={onNavigate}
+            onMouseEnter={() => prefetchNavRoute(queryClient, item.href)}
+            onFocus={() => prefetchNavRoute(queryClient, item.href)}
             aria-label={label}
           >
             <Icon />
