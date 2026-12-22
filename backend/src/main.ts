@@ -1,14 +1,11 @@
+import './config/load-runtime-env';
 import { webcrypto } from 'crypto';
-import { config as loadEnv } from 'dotenv';
-import { resolve } from 'path';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import { AppModule } from './app.module';
 import { isAllowedOrigin } from './common/http-origins';
 
-loadEnv({ path: resolve(__dirname, '../../.env'), override: true });
-loadEnv({ path: resolve(__dirname, '../.env') });
 process.env.PORT = process.env.BACKEND_PORT || process.env.PORT || '5001';
 
 if (!globalThis.crypto) {
