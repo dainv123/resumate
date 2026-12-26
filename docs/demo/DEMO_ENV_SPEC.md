@@ -101,7 +101,7 @@ JWT_SECRET=<random-64-char-hex-secret>
 JWT_EXPIRES_IN=7d
 GOOGLE_CLIENT_ID=<google-oauth-client-id>
 GOOGLE_CLIENT_SECRET=<google-oauth-client-secret>
-GOOGLE_CALLBACK_URL=https://<your-railway-domain>.up.railway.app/api/auth/google/callback
+GOOGLE_CALLBACK_URL=https://<your-railway-domain>.up.railway.app/auth/google/callback
 
 # Resend SMTP
 SMTP_HOST=smtp.resend.com

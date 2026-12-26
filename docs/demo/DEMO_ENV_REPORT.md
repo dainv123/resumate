@@ -88,7 +88,7 @@ Branch: `feat/demo-env-free-tier`
 1. Go to [console.cloud.google.com/apis/credentials](https://console.cloud.google.com/apis/credentials).
 2. Create an **OAuth 2.0 Client ID** (Web application):
    - Authorized JavaScript origins: `https://my-resumate.vercel.app`
-   - Authorized redirect URIs: `https://<your-railway-domain>.up.railway.app/api/auth/google/callback`
+   - Authorized redirect URIs: `https://<your-railway-domain>.up.railway.app/auth/google/callback`
 3. Copy Client ID & Secret to Vercel (`NEXT_PUBLIC_GOOGLE_CLIENT_ID`) and Railway (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`).
 
 ### Step 7: Deploy Backend on Railway
