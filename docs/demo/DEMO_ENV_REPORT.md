@@ -12,7 +12,7 @@ Branch: `feat/demo-env-free-tier`
 | API Nest | Railway Free | $0 | ⚠️ Watch RAM | Includes Chromium/Puppeteer; free usage credits are limited. |
 | Database | Supabase Free | $0 | ✅ Ready | Postgres + `pgvector(768)` supported; use Session Pooler (IPv4). |
 | Redis | Upstash Free | $0 | ✅ Code updated | Supports `REDIS_URL` (`rediss://` TLS) + fail-open fallback. |
-| CV Storage | Cloudflare R2 | $0 | ✅ Code updated | Supports `AWS_S3_ENDPOINT`, skips canned `ACL`, `AWS_S3_PUBLIC_URL`, fixes path-style key extraction. |
+| CV Storage | Supabase Storage (S3) | $0 | ✅ Code updated | Reuses Supabase project (1 GB free, no card). Uses `AWS_S3_ENDPOINT`, skips `ACL`, fixes path-style key extraction. Cloudflare R2 (10 GB) is an optional alternative if willing to add a card. |
 | Email | Resend Free | $0 | ✅ Ready | Uses existing SMTP support in `NotificationsService`. |
 | Errors | Sentry Free | $0 | ⏳ Not installed | SDK not installed yet; uses `ADMIN_EMAIL` error alerts in the meantime. |
 | DNS | Cloudflare | $0 | ✅ Optional | Needed if adding custom domains for Resend/R2/App. |
@@ -23,30 +23,41 @@ Branch: `feat/demo-env-free-tier`
 ## 2. Step-by-Step Manual Setup & Getting Keys
 
 ### Step 1: Supabase Free (PostgreSQL + pgvector)
-1. Go to [supabase.com](https://supabase.com) → **New Project** (choose a region close to Vietnam, e.g., Singapore `ap-southeast-1`).
+1. Go to [supabase.com](https://supabase.com) → **New Project** (choose a region close to your users, or match Railway's region to minimize DB latency).
 2. Save the **Database Password**.
-3. Go to **Database → Extensions** → verify `vector` (`pgvector`) is available (migrations automatically run `CREATE EXTENSION IF NOT EXISTS vector`).
-4. Click **Connect** → select **Session pooler** (IPv4 compatible) → copy:
-   - `DB_HOST` (e.g. `aws-0-ap-southeast-1.pooler.supabase.com`)
+3. Go to **Database → Extensions** → search `vector` (`pgvector`) → enable it in the **`public`** schema.
+4. Click **Connect** → select the **Direct (Connection string)** tab (do **not** use `Framework` / `Next.js`) → choose **Session pooler** (free & IPv4 compatible; do **not** buy the paid Dedicated IPv4 add-on and avoid Transaction pooler port `6543` for migrations):
+   - `DB_HOST` (e.g. `aws-0-eu-west-1.pooler.supabase.com`)
    - `DB_PORT` (`5432`)
    - `DB_USERNAME` (e.g. `postgres.<project-ref>`)
    - `DB_NAME` (`postgres`)
+   - `DB_PASSWORD` (your database password)
    - Set `DB_SSL=true`.
 
 ### Step 2: Upstash Free (Redis TLS)
-1. Go to [console.upstash.com](https://console.upstash.com) → **Create Database** (Redis, Free tier, Singapore region).
-2. Open the database details → copy the **Redis URL** (`rediss://default:...@...upstash.io:6379`).
-3. Put it in Railway env as `REDIS_URL=...` and `REDIS_ENABLED=true`.
+1. Go to [console.upstash.com](https://console.upstash.com) → **Create Database** (Redis, Free tier).
+2. Open the database details → click the **Copy** icon (or eye icon to reveal the password — do **not** copy literal `********`).
+3. Ensure the URL uses **`rediss://`** (TLS enabled) and set it in Railway env:
+   - `REDIS_ENABLED=true`
+   - `REDIS_URL=rediss://default:<real-upstash-password>@<upstash-host>:6379`
 
-### Step 3: Cloudflare R2 (CV File Storage)
-1. Go to [dash.cloudflare.com](https://dash.cloudflare.com) → **R2 Object Storage** (activate free plan).
-2. **Create bucket** → name it e.g. `resumate-demo`.
-3. Copy your **Account ID** → endpoint is `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`.
-4. Go to **R2 → Manage R2 API Tokens → Create API Token** (Object Read & Write on `resumate-demo`).
-   - Copy **Access Key ID** → `AWS_ACCESS_KEY_ID`
-   - Copy **Secret Access Key** → `AWS_SECRET_ACCESS_KEY`
-5. (Optional for public avatars/files) In bucket **Settings → Public Development URL**, enable `r2.dev` and copy it to `AWS_S3_PUBLIC_URL`.
-6. Set `AWS_REGION=auto`, `AWS_S3_FORCE_PATH_STYLE=true`, `AWS_S3_SKIP_ACL=true`.
+### Step 3: Supabase Storage (S3-Compatible CV Storage — No Card Required)
+1. Go to **Supabase Dashboard → Storage → New bucket**:
+   - Name: `resumate-demo`
+   - Leave **Public bucket** OFF (CVs should stay private; the app uses signed URLs).
+2. Go to **Storage → Settings → S3 Connection**:
+   - Copy **Endpoint**: `https://<project-ref>.supabase.co/storage/v1/s3`
+   - Copy **Region** (e.g. `eu-west-1`)
+   - Under **S3 Access Keys**, click **New access key** → save **Access key ID** and **Secret access key** (secret is shown only once).
+3. Set in Railway env:
+   - `AWS_ACCESS_KEY_ID=<supabase-s3-access-key-id>`
+   - `AWS_SECRET_ACCESS_KEY=<supabase-s3-secret-access-key>`
+   - `AWS_REGION=<supabase-region>`
+   - `AWS_S3_BUCKET=resumate-demo`
+   - `AWS_S3_ENDPOINT=https://<project-ref>.supabase.co/storage/v1/s3`
+   - `AWS_S3_FORCE_PATH_STYLE=true`
+   - `AWS_S3_SKIP_ACL=true`
+4. *(Optional alternative: **Cloudflare R2** offers 10 GB free and $0 egress with the same env vars, using `AWS_REGION=auto` and `AWS_S3_ENDPOINT=https://<ACCOUNT_ID>.r2.cloudflarestorage.com`, but requires a payment method on file to activate.)*
 
 ### Step 4: Google AI Studio (Gemini Free Quota)
 1. Go to [aistudio.google.com/apikey](https://aistudio.google.com/apikey) → **Create API Key**.
