@@ -7,12 +7,45 @@ import { randomUUID } from 'crypto';
 export class FileUploadService {
   private readonly logger = new Logger(FileUploadService.name);
   private s3: AWS.S3;
+  private readonly endpoint?: string;
+  private readonly publicUrl?: string;
+  private readonly skipAcl: boolean;
 
   constructor(private configService: ConfigService) {
+    const endpoint = this.configService.get<string>('AWS_S3_ENDPOINT')?.trim();
+    const region =
+      this.configService.get<string>('AWS_REGION')?.trim() ||
+      (endpoint ? 'auto' : undefined);
+    const forcePathStyleEnv = this.configService.get<string>(
+      'AWS_S3_FORCE_PATH_STYLE',
+    );
+    const forcePathStyle =
+      forcePathStyleEnv !== undefined
+        ? forcePathStyleEnv === 'true'
+        : Boolean(endpoint);
+    const skipAclEnv = this.configService.get<string>('AWS_S3_SKIP_ACL');
+
+    this.endpoint = endpoint || undefined;
+    this.publicUrl =
+      this.configService
+        .get<string>('AWS_S3_PUBLIC_URL')
+        ?.trim()
+        .replace(/\/+$/, '') || undefined;
+    // Cloudflare R2 and several S3-compatible stores do not use S3 canned ACLs.
+    this.skipAcl =
+      skipAclEnv !== undefined ? skipAclEnv === 'true' : Boolean(endpoint);
+
     this.s3 = new AWS.S3({
       accessKeyId: this.configService.get<string>('AWS_ACCESS_KEY_ID'),
       secretAccessKey: this.configService.get<string>('AWS_SECRET_ACCESS_KEY'),
-      region: this.configService.get<string>('AWS_REGION'),
+      region,
+      ...(this.endpoint
+        ? {
+            endpoint: this.endpoint,
+            signatureVersion: 'v4',
+            s3ForcePathStyle: forcePathStyle,
+          }
+        : {}),
     });
   }
 
@@ -29,12 +62,12 @@ export class FileUploadService {
       const fileExtension = this.getFileExtension(file.originalname);
       const fileName = `${folder}/${randomUUID()}${fileExtension}`;
 
-      const uploadParams = {
+      const uploadParams: AWS.S3.PutObjectRequest = {
         Bucket: bucketName,
         Key: fileName,
         Body: file.buffer,
         ContentType: file.mimetype,
-        ACL: 'private' as const,
+        ...(this.skipAcl ? {} : { ACL: 'private' }),
       };
 
       const result = await this.s3.upload(uploadParams).promise();
@@ -60,18 +93,21 @@ export class FileUploadService {
       const fileExtension = this.getFileExtension(file.originalname);
       const fileName = `${folder}/${randomUUID()}${fileExtension}`;
 
-      const uploadParams = {
+      const uploadParams: AWS.S3.PutObjectRequest = {
         Bucket: bucketName,
         Key: fileName,
         Body: file.buffer,
         ContentType: file.mimetype,
-        ACL: 'public-read' as const,
+        ...(this.skipAcl ? {} : { ACL: 'public-read' }),
       };
 
       const result = await this.s3.upload(uploadParams).promise();
-      this.logger.log(`Public file uploaded successfully: ${result.Location}`);
+      const location = this.publicUrl
+        ? `${this.publicUrl}/${fileName}`
+        : result.Location;
+      this.logger.log(`Public file uploaded successfully: ${location}`);
 
-      return result.Location;
+      return location;
     } catch (error) {
       this.logger.error('Error uploading public file to S3:', error);
       throw new Error('Failed to upload public file to S3');
@@ -85,7 +121,7 @@ export class FileUploadService {
         throw new Error('AWS_S3_BUCKET is not configured');
       }
 
-      const key = this.extractKeyFromUrl(fileUrl);
+      const key = this.extractKeyFromUrl(fileUrl, bucketName);
 
       if (!key) {
         this.logger.warn(`Invalid S3 URL: ${fileUrl}`);
@@ -117,7 +153,7 @@ export class FileUploadService {
         throw new Error('AWS_S3_BUCKET is not configured');
       }
 
-      const key = this.extractKeyFromUrl(fileUrl);
+      const key = this.extractKeyFromUrl(fileUrl, bucketName);
 
       if (!key) {
         throw new Error('Invalid S3 URL');
@@ -141,11 +177,14 @@ export class FileUploadService {
     return lastDotIndex !== -1 ? filename.substring(lastDotIndex) : '';
   }
 
-  private extractKeyFromUrl(url: string): string | null {
+  private extractKeyFromUrl(url: string, bucketName?: string): string | null {
     try {
       const urlObj = new URL(url);
-      const pathParts = urlObj.pathname.split('/');
-      return pathParts.slice(1).join('/');
+      const pathParts = urlObj.pathname.split('/').filter(Boolean);
+      if (bucketName && pathParts[0] === bucketName && pathParts.length > 1) {
+        return pathParts.slice(1).join('/');
+      }
+      return pathParts.join('/') || null;
     } catch {
       return null;
     }
@@ -158,7 +197,7 @@ export class FileUploadService {
         throw new Error('AWS_S3_BUCKET is not configured');
       }
 
-      const key = this.extractKeyFromUrl(fileUrl);
+      const key = this.extractKeyFromUrl(fileUrl, bucketName);
 
       if (!key) {
         throw new Error('Invalid S3 URL');

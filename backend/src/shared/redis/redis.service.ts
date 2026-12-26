@@ -28,6 +28,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
+    const redisUrl = this.configService.get<string>(RedisEnv.URL)?.trim();
     const host = this.configService.get<string>(
       RedisEnv.HOST,
       RedisDefaults.HOST,
@@ -35,10 +36,30 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     const port = Number(
       this.configService.get<string>(RedisEnv.PORT) ?? RedisDefaults.PORT,
     );
+    const username = this.configService.get<string>(RedisEnv.USERNAME)?.trim();
+    const password = this.configService.get<string>(RedisEnv.PASSWORD)?.trim();
+    const tlsEnabled =
+      this.configService.get<string>(RedisEnv.TLS) === 'true';
 
-    this.client = createClient({
-      socket: { host, port },
-    });
+    let targetLabel = `${host}:${port}`;
+    if (redisUrl) {
+      this.client = createClient({ url: redisUrl });
+      try {
+        targetLabel = new URL(redisUrl).host || 'REDIS_URL';
+      } catch {
+        targetLabel = 'REDIS_URL';
+      }
+    } else {
+      this.client = createClient({
+        ...(username ? { username } : {}),
+        ...(password ? { password } : {}),
+        socket: {
+          host,
+          port,
+          ...(tlsEnabled ? { tls: true } : {}),
+        },
+      });
+    }
 
     this.client.on('error', (err) => {
       this.ready = false;
@@ -48,7 +69,7 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
     try {
       await this.client.connect();
       this.ready = true;
-      this.logger.log(`Redis connected at ${host}:${port}`);
+      this.logger.log(`Redis connected at ${targetLabel}`);
     } catch (err) {
       this.ready = false;
       this.client = null;
