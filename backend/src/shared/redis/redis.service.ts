@@ -49,6 +49,16 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
       } catch {
         targetLabel = 'REDIS_URL';
       }
+    } else if (tlsEnabled) {
+      this.client = createClient({
+        ...(username ? { username } : {}),
+        ...(password ? { password } : {}),
+        socket: {
+          host,
+          port,
+          tls: true,
+        },
+      });
     } else {
       this.client = createClient({
         ...(username ? { username } : {}),
@@ -56,7 +66,6 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
         socket: {
           host,
           port,
-          ...(tlsEnabled ? { tls: true } : {}),
         },
       });
     }
