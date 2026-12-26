@@ -282,5 +282,7 @@ Decision: Replace `origin: true` and hardcoded tunnel URLs with `FRONTEND_URL` +
 Why: Public deploy must not trust arbitrary origins or DevTunnels; macOS AirPlay owns :5000 so local app URL is 5005.
 Alternatives considered: keep `origin: true` (rejected for public).
 
-
-
+## 2026-12-26 — Patch Next.js 15.5.4 → 15.5.31 (CVE-2025-66478)
+Decision: Upgrade `next` and `eslint-config-next` from `15.5.4` to `15.5.31` in `frontend/package.json` and update `frontend/package-lock.json`.
+Why: Vercel blocks deployments running vulnerable `next@15.5.4` due to CVE-2025-66478.
+Alternatives considered: upgrade to Next 16 (higher breaking-change risk for demo branch).
