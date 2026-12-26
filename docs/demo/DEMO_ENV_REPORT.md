@@ -5,18 +5,18 @@ Branch: `feat/demo-env-free-tier`
 
 ## 1. Feasibility Summary
 
-| Phần | Dịch vụ | Tiền | Trạng thái sau branch này | Ghi chú |
+| Component | Service | Cost | Status (This Branch) | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| Frontend | Vercel Hobby | $0 | ✅ Sẵn sàng | Next.js 15.5.4; set Root Directory = `frontend`. |
-| URL | `my-resumate.vercel.app` | $0 | ✅ Sẵn sàng | Match `FRONTEND_URL` & `CORS_ORIGINS` ở backend. |
-| API Nest | Railway Free | $0 | ⚠️ Lưu ý RAM | Có Chromium/Puppeteer; free credit có giới hạn. |
-| Database | Supabase Free | $0 | ✅ Sẵn sàng | Postgres + `pgvector(768)` hỗ trợ sẵn; dùng Session Pooler IPv4. |
-| Redis | Upstash Free | $0 | ✅ Đã sửa code | Hỗ trợ `REDIS_URL` (`rediss://` TLS) + fallback fail-open. |
-| File CV | Cloudflare R2 | $0 | ✅ Đã sửa code | Hỗ trợ `AWS_S3_ENDPOINT`, bỏ `ACL`, `AWS_S3_PUBLIC_URL`, fix path-style key. |
-| Mail | Resend Free | $0 | ✅ Sẵn sàng | Dùng SMTP sẵn có của `NotificationsService`. |
-| Lỗi | Sentry Free | $0 | ⏳ Chưa cài | Chưa cài SDK; tạm dùng `ADMIN_EMAIL` error alerts. |
-| DNS | Cloudflare | $0 | ✅ Tùy chọn | Cần nếu gắn custom domain cho Resend/R2/App. |
-| LLM | Gemini free quota | $0 | ✅ Sẵn sàng | Set `AI_CV_PARSE_PROVIDER=google` & `AI_INTERVIEW_PREP_PROVIDER=google`. |
+| Frontend | Vercel Hobby | $0 | ✅ Ready | Next.js 15.5.4; set Root Directory = `frontend`. |
+| URL | `my-resumate.vercel.app` | $0 | ✅ Ready | Matches `FRONTEND_URL` & `CORS_ORIGINS` on backend. |
+| API Nest | Railway Free | $0 | ⚠️ Watch RAM | Includes Chromium/Puppeteer; free usage credits are limited. |
+| Database | Supabase Free | $0 | ✅ Ready | Postgres + `pgvector(768)` supported; use Session Pooler (IPv4). |
+| Redis | Upstash Free | $0 | ✅ Code updated | Supports `REDIS_URL` (`rediss://` TLS) + fail-open fallback. |
+| CV Storage | Cloudflare R2 | $0 | ✅ Code updated | Supports `AWS_S3_ENDPOINT`, skips canned `ACL`, `AWS_S3_PUBLIC_URL`, fixes path-style key extraction. |
+| Email | Resend Free | $0 | ✅ Ready | Uses existing SMTP support in `NotificationsService`. |
+| Errors | Sentry Free | $0 | ⏳ Not installed | SDK not installed yet; uses `ADMIN_EMAIL` error alerts in the meantime. |
+| DNS | Cloudflare | $0 | ✅ Optional | Needed if adding custom domains for Resend/R2/App. |
+| LLM | Gemini free quota | $0 | ✅ Ready | Set `AI_CV_PARSE_PROVIDER=google` & `AI_INTERVIEW_PREP_PROVIDER=google`. |
 
 ---
 
